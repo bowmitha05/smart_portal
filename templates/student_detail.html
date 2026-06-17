@@ -1,0 +1,687 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .detail-wrapper{
+        width:min(1350px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .detail-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .detail-hero-top{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        align-items:flex-start;
+    }
+
+    .detail-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:14px;
+    }
+
+    .detail-title{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .detail-subtitle{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(4, minmax(140px, 1fr));
+        gap:14px;
+        min-width:560px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .detail-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:22px;
+        margin-bottom:24px;
+    }
+
+    .detail-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .detail-card.full{
+        grid-column:1 / -1;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .detail-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .detail-item{
+        display:flex;
+        justify-content:space-between;
+        gap:16px;
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        flex-wrap:wrap;
+    }
+
+    .detail-item strong{
+        color:#0f172a;
+    }
+
+    .detail-item span{
+        color:#475569;
+        font-weight:600;
+    }
+
+    .gpa-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .gpa-item{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        flex-wrap:wrap;
+    }
+
+    .gpa-item strong{
+        color:#0f172a;
+    }
+
+    .gpa-item span{
+        color:#1d4ed8;
+        font-weight:800;
+    }
+
+    .risk-pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .risk-low{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .risk-medium{
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .risk-high{
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    .table-shell{
+        overflow:auto;
+        border:1px solid #e7edf5;
+        border-radius:18px;
+        background:#fff;
+    }
+
+    .modern-table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:900px;
+    }
+
+    .modern-table thead th{
+        background:linear-gradient(180deg, #eff6ff, #e0ecff);
+        color:#1e3a8a;
+        text-align:left;
+        font-size:13px;
+        padding:15px 16px;
+        font-weight:800;
+        border-bottom:1px solid #dbe7fb;
+        white-space:nowrap;
+    }
+
+    .modern-table tbody td{
+        padding:15px 16px;
+        border-bottom:1px solid #edf2f7;
+        font-size:14px;
+        color:#334155;
+        vertical-align:middle;
+    }
+
+    .modern-table tbody tr:nth-child(even){
+        background:#fcfdff;
+    }
+
+    .modern-table tbody tr:hover{
+        background:#f8fbff;
+    }
+
+    .grid-form{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:16px;
+    }
+
+    .grid-form .full-span{
+        grid-column:1 / -1;
+    }
+
+    .input-wrap{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .input-wrap label{
+        font-size:13px;
+        font-weight:700;
+        color:#334155;
+    }
+
+    .grid-form input,
+    .grid-form select,
+    .grid-form textarea{
+        width:100%;
+        border:1px solid #dbe4ee;
+        background:#f8fafc;
+        color:#0f172a;
+        border-radius:14px;
+        padding:13px 14px;
+        font-size:14px;
+        outline:none;
+        transition:all 0.2s ease;
+    }
+
+    .grid-form input:focus,
+    .grid-form select:focus,
+    .grid-form textarea:focus{
+        border-color:#93c5fd;
+        background:#fff;
+        box-shadow:0 0 0 4px rgba(37,99,235,0.10);
+    }
+
+    .btn-primary,
+    .btn-orange{
+        border:none;
+        padding:12px 16px;
+        border-radius:14px;
+        font-size:14px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        color:#fff;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .btn-primary{
+        background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+        box-shadow:0 14px 24px rgba(37,99,235,0.18);
+    }
+
+    .btn-orange{
+        background:linear-gradient(135deg, #f59e0b, #d97706);
+        box-shadow:0 14px 24px rgba(245,158,11,0.18);
+    }
+
+    .btn-primary:hover,
+    .btn-orange:hover{
+        transform:translateY(-2px);
+    }
+
+    .empty-note{
+        margin-top:15px;
+        color:#64748b;
+        font-size:14px;
+    }
+
+    @media (max-width: 1100px){
+        .detail-grid{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px){
+        .detail-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .detail-hero{
+            padding:22px 18px;
+        }
+
+        .detail-title{
+            font-size:25px;
+        }
+
+        .grid-form{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="detail-wrapper">
+
+    <section class="detail-hero">
+        <div class="detail-hero-top">
+            <div>
+                <div class="detail-badge">🎓 Student Academic Profile</div>
+                <h2 class="detail-title">{{ student.full_name }}</h2>
+                <p class="detail-subtitle">
+                    Detailed student academic record including marks, attendance percentage,
+                    semester GPA history, overall CGPA, credits earned and predictive performance analysis.
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Attendance %</span>
+                    <strong>{{ attendance_pct }}%</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>CGPA</span>
+                    <strong>{{ summary.cgpa }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Credits</span>
+                    <strong>{{ summary.credits_earned }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Risk</span>
+                    <strong>{{ prediction.risk }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="detail-grid">
+
+        <div class="detail-card">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Student Details</h3>
+                <p class="card-subtitle">
+                    Basic identity and academic profile information.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <strong>Name</strong>
+                        <span>{{ student.full_name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Username</strong>
+                        <span>{{ student.username }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Register Number</strong>
+                        <span>{{ student.reg_no }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Department</strong>
+                        <span>{{ student.department.name if student.department else 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Year</strong>
+                        <span>{{ student.year }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Section</strong>
+                        <span>{{ student.section }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Attendance Percentage</strong>
+                        <span>{{ attendance_pct }}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Classification</strong>
+                        <span>{{ summary.classification }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="card-head">
+                <div class="card-step">2</div>
+                <h3 class="card-title">Predictive Analysis</h3>
+                <p class="card-subtitle">
+                    Rule-based academic performance prediction using attendance, marks and GPA.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <strong>Attendance %</strong>
+                        <span>{{ prediction.attendance_pct }}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Average Internal</strong>
+                        <span>{{ prediction.avg_internal }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Latest GPA</strong>
+                        <span>{{ prediction.latest_gpa }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Predicted GPA</strong>
+                        <span>{{ prediction.predicted_gpa }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Performance</strong>
+                        <span>{{ prediction.performance }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Risk Category</strong>
+                        <span>
+                            {% if prediction.risk == 'Low' %}
+                                <span class="risk-pill risk-low">Low Risk</span>
+                            {% elif prediction.risk == 'Medium' %}
+                                <span class="risk-pill risk-medium">Medium Risk</span>
+                            {% else %}
+                                <span class="risk-pill risk-high">High Risk</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="card-head">
+                <div class="card-step">3</div>
+                <h3 class="card-title">Semester-wise GPA</h3>
+                <p class="card-subtitle">
+                    GPA records across all stored semesters.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="gpa-list">
+                    {% for row in summary.semester_rows %}
+                    <div class="gpa-item">
+                        <strong>Semester {{ row.semester_no }}</strong>
+                        <span>GPA {{ row.gpa }} | Credits {{ row.credits }}</span>
+                    </div>
+                    {% else %}
+                    <p class="empty-note">No GPA records available yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="card-head">
+                <div class="card-step">4</div>
+                <h3 class="card-title">Academic Summary</h3>
+                <p class="card-subtitle">
+                    Consolidated academic overview based on marks and GPA.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <strong>Overall CGPA</strong>
+                        <span>{{ summary.cgpa }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Total Credits Earned</strong>
+                        <span>{{ summary.credits_earned }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Classification</strong>
+                        <span>{{ summary.classification }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Total Subjects</strong>
+                        <span>{{ marks|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card full">
+            <div class="card-head">
+                <div class="card-step">5</div>
+                <h3 class="card-title">Marks Details</h3>
+                <p class="card-subtitle">
+                    Subject-wise internal, model and semester examination marks.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Semester No</th>
+                                <th>Internal 1</th>
+                                <th>Internal 2</th>
+                                <th>Model Exam</th>
+                                <th>Semester Mark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mark in marks %}
+                            <tr>
+                                <td>{{ mark.subject }}</td>
+                                <td>{{ mark.semester_no }}</td>
+                                <td>{{ mark.internal1 }}</td>
+                                <td>{{ mark.internal2 }}</td>
+                                <td>{{ mark.model }}</td>
+                                <td>{{ mark.semester }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6">No marks entered yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if not marks %}
+                <p class="empty-note">No marks entered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if session_role == 'staff' %}
+        <div class="detail-card full">
+            <div class="card-head">
+                <div class="card-step">6</div>
+                <h3 class="card-title">Mark Student Attendance</h3>
+                <p class="card-subtitle">
+                    Update student attendance and trigger alerts for absences or low attendance.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <form class="grid-form" method="POST" action="{{ url_for('mark_student_attendance') }}">
+                    <input type="hidden" name="student_id" value="{{ student.id }}">
+
+                    <div class="input-wrap">
+                        <label>Attendance Date</label>
+                        <input type="date" name="attendance_date" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Period</label>
+                        <select name="period" required>
+                            <option value="">Select Period</option>
+                            <option value="1">Period 1</option>
+                            <option value="2">Period 2</option>
+                            <option value="3">Period 3</option>
+                            <option value="4">Period 4</option>
+                            <option value="5">Period 5</option>
+                            <option value="6">Period 6</option>
+                        </select>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Subject</label>
+                        <select name="subject_id">
+                            <option value="">Select Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.code }} - {{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Status</label>
+                        <select name="status" required>
+                            <option value="">Select Status</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                    </div>
+
+                    <div class="full-span">
+                        <button type="submit" class="btn-orange">Save Attendance</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Reports</h1>
+        <p class="page-subtitle">Overview and analytics for your department</p>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">🎓</div>
+        <div class="stat-info">
+            <h4>Total Students</h4>
+            <div class="value">{{ total_students }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">👨‍🏫</div>
+        <div class="stat-info">
+            <h4>Total Staff</h4>
+            <div class="value">{{ total_staff }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">📚</div>
+        <div class="stat-info">
+            <h4>Subjects</h4>
+            <div class="value">{{ total_subjects }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">📊</div>
+        <div class="stat-info">
+            <h4>Avg Attendance</h4>
+            <div class="value">{{ avg_attendance }}%</div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Overview -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">📊 Average GPA</h3>
+        </div>
+        <div class="card-body">
+            <div style="text-align:center;padding:20px;">
+                <div style="font-size:48px;font-weight:800;color:var(--primary);">{{ avg_gpa }}</div>
+                <p style="color:var(--muted);margin-top:8px;">Department Average CGPA</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">✅ Average Attendance</h3>
+        </div>
+        <div class="card-body">
+            <div style="text-align:center;padding:20px;">
+                <div style="font-size:48px;font-weight:800;color:var(--success);">{{ avg_attendance }}%</div>
+                <p style="color:var(--muted);margin-top:8px;">Department Average Attendance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Staff List -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">👨‍🏫 Staff Members</h3>
+    </div>
+    <div class="card-body">
+        {% if staffs %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for staff in staffs %}
+                <tr>
+                    <td><strong>{{ staff.full_name }}</strong></td>
+                    <td>{{ staff.role|title }}</td>
+                    <td>{{ staff.email or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No staff members found</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Subjects List -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📚 Subjects</h3>
+    </div>
+    <div class="card-body">
+        {% if subjects %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subjects %}
+                <tr>
+                    <td><strong>{{ sub.code }}</strong></td>
+                    <td>{{ sub.name }}</td>
+                    <td>{{ sub.year }}</td>
+                    <td>{{ sub.section }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No subjects found</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

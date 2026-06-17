@@ -1,0 +1,44 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Students</h1>
+        <p class="page-subtitle">View all students in your department</p>
+    </div>
+</div>
+
+<div class="staff-card">
+    <div class="card-body">
+        {% if students %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Register No</th>
+                    <th>Name</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><strong>{{ student.reg_no }}</strong></td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.year }}</td>
+                    <td>{{ student.section }}</td>
+                    <td>{{ student.email or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🎓</div>
+            <p>No students found in your department</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

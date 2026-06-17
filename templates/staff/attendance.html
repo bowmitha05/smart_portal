@@ -1,0 +1,273 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Attendance</h1>
+        <p class="page-subtitle">Take and view student attendance</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+    <button class="tab-btn {% if active_tab != 'view' %}active{% endif %}" onclick="showTab('take-attendance')">📝 Take Attendance</button>
+    <button class="tab-btn {% if active_tab == 'view' %}active{% endif %}" onclick="showTab('view-attendance')">📊 View Attendance</button>
+</div>
+
+<!-- Take Attendance Tab -->
+<div id="take-attendance" class="tab-content {% if active_tab != 'view' %}active{% endif %}">
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">📝 Mark Attendance</h3>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('staff_attendance') }}" class="form-grid" style="margin-bottom:24px;">
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select name="subject_id" required onchange="this.form.submit()">
+                        <option value="">Select Subject</option>
+                        {% for sa in assigned_subjects %}
+                        <option value="{{ sa.subject_id }}" {% if selected_subject_id == sa.subject_id|string %}selected{% endif %}>
+                            {{ sa.subject.name }} - {{ sa.subject.section }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ selected_date }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Period</label>
+                    <select name="period">
+                        <option value="">Select Period (Optional)</option>
+                        {% for p in range(1, 7) %}
+                        <option value="{{ p }}" {% if selected_period == p|string %}selected{% endif %}>Period {{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+
+            {% if selected_subject_id and students %}
+            <form method="POST" action="{{ url_for('staff_save_attendance') }}">
+                <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <input type="hidden" name="period" value="{{ selected_period or '' }}">
+                
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                    <h4 style="margin:0;">Students ({{ students|length }})</h4>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn btn-outline" onclick="markAll('present')">Mark All Present</button>
+                        <button type="button" class="btn btn-outline" onclick="markAll('absent')">Mark All Absent</button>
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Register No</th>
+                            <th>Student Name</th>
+                            <th>Section</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.reg_no or '-' }}</td>
+                            <td><strong>{{ student.full_name }}</strong></td>
+                            <td>{{ student.section or '-' }}</td>
+                            <td>
+                                <div class="attendance-check">
+                                    <input type="radio" name="attendance_{{ student.id }}" id="present_{{ student.id }}" value="Present" checked>
+                                    <label for="present_{{ student.id }}" class="present">✅ Present</label>
+                                    
+                                    <input type="radio" name="attendance_{{ student.id }}" id="absent_{{ student.id }}" value="Absent">
+                                    <label for="absent_{{ student.id }}" class="absent">❌ Absent</label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div style="margin-top:20px;text-align:right;">
+                    <button type="submit" class="btn btn-success">💾 Save Attendance</button>
+                </div>
+            </form>
+            {% elif selected_subject_id %}
+            <div class="empty-state">
+                <div class="empty-state-icon">👥</div>
+                <p>No students found for this subject</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- View Attendance Tab -->
+<div id="view-attendance" class="tab-content {% if active_tab == 'view' %}active{% endif %}">
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">📊 View Attendance Records</h3>
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline" onclick="exportAttendance('pdf')">📄 Export PDF</button>
+                <button class="btn btn-outline" onclick="exportAttendance('excel')">📊 Export Excel</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="form-group" style="margin:0;">
+                    <label>From Date</label>
+                    <input type="date" name="filter_from_date" value="{{ filters.from_date }}">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>To Date</label>
+                    <input type="date" name="filter_to_date" value="{{ filters.to_date }}">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Subject</label>
+                    <select name="filter_subject">
+                        <option value="">All Subjects</option>
+                        {% for sa in assigned_subjects %}
+                        <option value="{{ sa.subject_id }}" {% if filters.subject_id == sa.subject_id|string %}selected{% endif %}>
+                            {{ sa.subject.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Section</label>
+                    <select name="filter_section">
+                        <option value="">All Sections</option>
+                        {% for sec in sections %}
+                        <option value="{{ sec }}" {% if filters.section == sec %}selected{% endif %}>{{ sec }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Status</label>
+                    <select name="filter_status">
+                        <option value="">All</option>
+                        <option value="Present" {% if filters.status == 'Present' %}selected{% endif %}>Present</option>
+                        <option value="Absent" {% if filters.status == 'Absent' %}selected{% endif %}>Absent</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Student Name</label>
+                    <input type="text" name="filter_student" placeholder="Search..." value="{{ filters.student }}">
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                    <button class="btn btn-primary" onclick="applyFilters()">🔍 Apply Filters</button>
+                </div>
+            </div>
+
+            <!-- Attendance Summary -->
+            {% if attendance_records %}
+            <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+                <div style="padding:12px 20px;background:#dcfce7;border-radius:8px;">
+                    <strong>{{ attendance_stats.present }}</strong> Present
+                </div>
+                <div style="padding:12px 20px;background:#fee2e2;border-radius:8px;">
+                    <strong>{{ attendance_stats.absent }}</strong> Absent
+                </div>
+                <div style="padding:12px 20px;background:#eff6ff;border-radius:8px;">
+                    <strong>{{ attendance_stats.percentage }}%</strong> Attendance
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Records Table -->
+            {% if attendance_records %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Register No</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td><strong>{{ record.student.full_name }}</strong></td>
+                        <td>{{ record.student.reg_no or '-' }}</td>
+                        <td>{{ record.subject.name if record.subject else 'N/A' }}</td>
+                        <td>{{ record.attendance_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ record.period or '-' }}</td>
+                        <td>
+                            {% if record.status == 'Present' %}
+                            <span class="status-pill status-present">🟢 Present</span>
+                            {% else %}
+                            <span class="status-pill status-absent">🔴 Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📊</div>
+                <p>No attendance records found</p>
+                <p style="font-size:13px;color:var(--muted);">Try adjusting your filters</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function markAll(status) {
+        const radios = document.querySelectorAll(`input[name^="attendance_"][value="${status}"]`);
+        radios.forEach(radio => radio.checked = true);
+    }
+
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    function applyFilters() {
+        const params = new URLSearchParams();
+        params.set('active_tab', 'view');
+        
+        const fromDate = document.querySelector('input[name="filter_from_date"]').value;
+        const toDate = document.querySelector('input[name="filter_to_date"]').value;
+        const subject = document.querySelector('select[name="filter_subject"]').value;
+        const section = document.querySelector('select[name="filter_section"]').value;
+        const status = document.querySelector('select[name="filter_status"]').value;
+        const student = document.querySelector('input[name="filter_student"]').value;
+
+        if (fromDate) params.set('from_date', fromDate);
+        if (toDate) params.set('to_date', toDate);
+        if (subject) params.set('subject_id', subject);
+        if (section) params.set('section', section);
+        if (status) params.set('status', status);
+        if (student) params.set('student', student);
+
+        window.location.href = '{{ url_for("staff_attendance") }}?' + params.toString();
+    }
+
+    function exportAttendance(format) {
+        const params = new URLSearchParams();
+        params.set('export', format);
+        
+        // Add current filters
+        {% if filters.from_date %}params.set('from_date', '{{ filters.from_date }}');{% endif %}
+        {% if filters.to_date %}params.set('to_date', '{{ filters.to_date }}');{% endif %}
+        {% if filters.subject_id %}params.set('subject_id', '{{ filters.subject_id }}');{% endif %}
+        {% if filters.section %}params.set('section', '{{ filters.section }}');{% endif %}
+        {% if filters.status %}params.set('status', '{{ filters.status }}');{% endif %}
+        {% if filters.student %}params.set('student', '{{ filters.student }}');{% endif %}
+
+        window.location.href = '{{ url_for("staff_export_attendance") }}?' + params.toString();
+    }
+</script>
+{% endblock %}

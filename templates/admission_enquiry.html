@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-banner">
+    <h2>Admissions Enquiry</h2>
+    <p>
+        Choose your preferred department and ask the chatbot for detailed information
+        such as annual fees, duration, placements and student strength.
+    </p>
+</section>
+
+<div class="dept-grid">
+    {% for dept in departments %}
+    <div class="dept-card">
+        <div class="dept-icon">{{ dept.code[:2] }}</div>
+        <h4>{{ dept.name }}</h4>
+        <p>{{ dept.description }}</p>
+        <p><strong>Ask chatbot:</strong> “I want to join {{ dept.code }}”</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+{% raw %}
+<style>
+    :root{ --primary:#2563eb; --primary-dark:#1d4ed8; --accent:#7c3aed; --success:#16a34a; --danger:#ef4444; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:#ffffff; --shadow:0 18px 45px rgba(15, 23, 42, 0.10); }
+    *{ box-sizing:border-box; }
+    body { background: linear-gradient(120deg, #f8fafc 0%, #e0e7ef 100%); }
+    .admin-card{ background:var(--card); border:1.5px solid var(--line); border-radius:32px; box-shadow:0 8px 32px rgba(37,99,235,0.10); overflow:hidden; margin-bottom:38px; transition:box-shadow 0.2s; }
+    .admin-card.full{ grid-column:1 / -1; }
+    .admin-card:hover { box-shadow:0 16px 48px rgba(37,99,235,0.13); }
+    .card-head{ padding:28px 32px 16px; border-bottom:1px solid #eef2f7; background:linear-gradient(90deg, #f5f8ff 60%, #e0e7ef 100%); display:flex; align-items:center; gap:18px; }
+    .card-step{ display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:16px; background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; font-weight:700; font-size:22px; margin-bottom:0; box-shadow:0 10px 20px rgba(37,99,235,0.18); }
+    .card-title{ margin:0; font-size:26px; color:var(--text); font-weight:900; letter-spacing:-1px; }
+    .card-subtitle{ margin:8px 0 0; color:var(--muted); font-size:15px; line-height:1.6; font-weight:500; }
+    .card-body{ padding:32px; background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%); }
+    .section-divider{ border-top:2px solid #e7edf5; margin:38px 0; padding-top:38px; }
+    .grid-form{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px; }
+    .grid-form .full-span{ grid-column:1 / -1; }
+    @media (max-width: 900px){ .grid-form{ grid-template-columns:1fr; } .card-head, .card-body{ padding:18px; } }
+    .input-wrap{ display:flex; flex-direction:column; gap:10px; }
+    .input-wrap label{ font-size:15px; font-weight:700; color:#334155; }
+    .grid-form input, .grid-form select{ width:100%; border:1.5px solid #dbe4ee; background:#f8fafc; color:#0f172a; border-radius:16px; padding:15px 16px; font-size:16px; outline:none; transition:all 0.2s ease; }
+    .grid-form input:focus, .grid-form select:focus{ border-color:#93c5fd; background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,0.10); }
+    .btn-purple, .btn-success, .btn-danger, .btn-outline{ border:none; padding:15px 0; border-radius:14px; font-size:17px; font-weight:800; cursor:pointer; transition:0.25s; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-purple{ color:#fff; background:linear-gradient(135deg, var(--accent), #6d28d9); box-shadow:0 8px 24px rgba(124,58,237,0.13); }
+    .btn-success{ color:#fff; background:linear-gradient(135deg, var(--success), #15803d); }
+    .btn-danger{ color:#fff; background:linear-gradient(135deg, var(--danger), #dc2626); }
+    .btn-outline{ color:#1d4ed8; background:#fff; border:1.5px solid #cfe0ff; }
+    .btn-purple:hover, .btn-success:hover, .btn-danger:hover, .btn-outline:hover{ transform:translateY(-2px) scale(1.03); filter:brightness(1.05); }
+    .table-shell{ overflow:auto; border:1.5px solid #e7edf5; border-radius:22px; background:#f8fafc; margin-top:20px; }
+    .modern-table{ width:100%; border-collapse:collapse; min-width:600px; }
+    .modern-table thead th{ position:sticky; top:0; z-index:1; background:linear-gradient(180deg, #eff6ff, #e0ecff); color:#1e3a8a; text-align:left; font-size:15px; padding:17px 18px; font-weight:900; border-bottom:1.5px solid #dbe7fb; white-space:nowrap; letter-spacing:-0.5px; }
+    .modern-table tbody td{ padding:17px 18px; border-bottom:1px solid #edf2f7; font-size:16px; color:#334155; vertical-align:middle; }
+    .modern-table tbody tr:nth-child(even){ background:#f4f7fb; }
+    .modern-table tbody tr:hover{ background:#e8f0ff; transition:background 0.2s; }
+    .action-btns{ display:flex; gap:10px; justify-content:center; }
+    .empty-state{ text-align:center; padding:48px 0; color:var(--muted); font-size:18px; font-weight:600; }
+    .empty-state:before{ content:'🪄'; display:block; font-size:32px; margin-bottom:8px; }
+</style>
+{% endraw %}
+
+
+<div class="admin-card full" id="feature-5">
+    <div class="card-head">
+        <div class="card-step">🏅</div>
+        <h3 class="card-title">Assign HOD Role</h3>
+        <p class="card-subtitle">Each department can have only one HOD. Assign or update HODs below.</p>
+    </div>
+    <div class="card-body">
+        <form class="grid-form" method="POST" action="{{ url_for('assign_role') }}" style="margin-bottom:18px;">
+            <input type="hidden" name="role" value="hod">
+            <div class="input-wrap">
+                <label for="hod_staff">Select Staff</label>
+                <select name="user_id" id="hod_staff" required>
+                    <option value="">Select Staff</option>
+                    {% for staff in staffs %}
+                    <option value="{{ staff.id }}">{{ staff.full_name }} ({{ staff.username }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label for="hod_dept">Department</label>
+                <select name="department_id" id="hod_dept" required>
+                    <option value="">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full-span">
+                <button type="submit" class="btn-purple" style="width:100%;max-width:220px;">Assign HOD</button>
+            </div>
+        </form>
+        <div class="table-shell" style="margin-top:0;">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>HOD Name</th>
+                        <th>Username</th>
+                        <th>Department</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hod in hods %}
+                    <tr>
+                        <td>{{ hod.full_name }}</td>
+                        <td>{{ hod.username }}</td>
+                        <td>{{ hod.department.code if hod.department else 'N/A' }}</td>
+                        <td style="text-align:center;">
+                            <div class="action-btns">
+                                <a href="{{ url_for('edit_role', user_id=hod.id) }}" class="btn-outline" title="Edit HOD">Edit</a>
+                                <form method="POST" action="{{ url_for('delete_role', user_id=hod.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn-danger" title="Remove HOD" onclick="return confirm('Remove HOD role?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="empty-state">No HODs assigned yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card full" id="feature-5-advisor">
+    <div class="card-head">
+        <div class="card-step">🎓</div>
+        <h3 class="card-title">Assign Batch Advisor</h3>
+        <p class="card-subtitle">Each class (Dept, Year, Section) can have only one Advisor. Assign or update below.</p>
+    </div>
+    <div class="card-body">
+        <form class="grid-form" method="POST" action="{{ url_for('assign_role') }}" style="margin-bottom:18px;">
+            <input type="hidden" name="role" value="advisor">
+            <div class="input-wrap">
+                <label for="advisor_staff">Select Staff</label>
+                <select name="user_id" id="advisor_staff" required>
+                    <option value="">Select Staff</option>
+                    {% for staff in staffs %}
+                    <option value="{{ staff.id }}">{{ staff.full_name }} ({{ staff.username }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label for="advisor_dept">Department</label>
+                <select name="department_id" id="advisor_dept" required>
+                    <option value="">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label for="advisor_year">Year</label>
+                <select name="year" id="advisor_year" required>
+                    <option value="">Select Year</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label for="advisor_section">Section</label>
+                <select name="section" id="advisor_section" required>
+                    <option value="">Select Section</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                </select>
+            </div>
+            <div class="full-span">
+                <button type="submit" class="btn-success" style="width:100%;max-width:220px;">Assign Batch Advisor</button>
+            </div>
+        </form>
+        <div class="table-shell" style="margin-top:0;">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Advisor Name</th>
+                        <th>Username</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Section</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for advisor in advisors %}
+                    <tr>
+                        <td>{{ advisor.full_name }}</td>
+                        <td>{{ advisor.username }}</td>
+                        <td>{{ advisor.department.code if advisor.department else 'N/A' }}</td>
+                        <td>{{ advisor.year }} Year</td>
+                        <td>{{ advisor.section }}</td>
+                        <td style="text-align:center;">
+                            <div class="action-btns">
+                                <a href="{{ url_for('edit_role', user_id=advisor.id) }}" class="btn-outline" title="Edit Advisor">Edit</a>
+                                <form method="POST" action="{{ url_for('delete_role', user_id=advisor.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn-danger" title="Remove Advisor" onclick="return confirm('Remove Advisor role?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-state">No Batch Advisors assigned yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+            </div>
+            <div class="input-wrap">
+                <label>Year</label>

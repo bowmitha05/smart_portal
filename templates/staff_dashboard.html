@@ -1,0 +1,801 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --card-soft:#f8fafc;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .staff-wrapper{
+        width:min(1350px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .staff-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .staff-hero-top{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        align-items:flex-start;
+    }
+
+    .staff-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:14px;
+    }
+
+    .staff-title{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .staff-subtitle{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(140px, 1fr));
+        gap:14px;
+        min-width:420px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .staff-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:22px;
+        margin-bottom:24px;
+    }
+
+    .staff-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .staff-card.full{
+        grid-column:1 / -1;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .table-shell{
+        overflow:auto;
+        border:1px solid #e7edf5;
+        border-radius:18px;
+        background:#fff;
+    }
+
+    .modern-table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:1120px;
+    }
+
+    .modern-table thead th{
+        background:linear-gradient(180deg, #eff6ff, #e0ecff);
+        color:#1e3a8a;
+        text-align:left;
+        font-size:13px;
+        padding:15px 16px;
+        font-weight:800;
+        border-bottom:1px solid #dbe7fb;
+        white-space:nowrap;
+    }
+
+    .modern-table tbody td{
+        padding:15px 16px;
+        border-bottom:1px solid #edf2f7;
+        font-size:14px;
+        color:#334155;
+        vertical-align:middle;
+    }
+
+    .modern-table tbody tr:nth-child(even){
+        background:#fcfdff;
+    }
+
+    .modern-table tbody tr:hover{
+        background:#f8fbff;
+    }
+
+    .status-pill{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .status-completed{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .status-pending{
+        background:#fff7ed;
+        color:#9a3412;
+    }
+
+    .risk-pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .risk-low{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .risk-medium{
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .risk-high{
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    .tag{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .tag-info{
+        background:#dbeafe;
+        color:#1d4ed8;
+    }
+
+    .notif-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .notif-item{
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        padding:16px;
+    }
+
+    .notif-item h4{
+        margin:0 0 8px;
+        font-size:16px;
+        color:#0f172a;
+    }
+
+    .notif-item p{
+        margin:8px 0 0;
+        color:#475569;
+        font-size:14px;
+        line-height:1.7;
+    }
+
+    .notif-time{
+        font-size:12px;
+        color:#64748b;
+        font-weight:600;
+    }
+
+    .grid-form{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:16px;
+    }
+
+    .grid-form .full-span{
+        grid-column:1 / -1;
+    }
+
+    .input-wrap{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .input-wrap label{
+        font-size:13px;
+        font-weight:700;
+        color:#334155;
+    }
+
+    .grid-form input,
+    .grid-form select,
+    .grid-form textarea,
+    .attendance-inline input,
+    .attendance-inline select{
+        width:100%;
+        border:1px solid #dbe4ee;
+        background:#f8fafc;
+        color:#0f172a;
+        border-radius:12px;
+        padding:10px 12px;
+        font-size:13px;
+        outline:none;
+        transition:all 0.2s ease;
+    }
+
+    .grid-form textarea{
+        resize:vertical;
+        min-height:100px;
+    }
+
+    .grid-form input:focus,
+    .grid-form select:focus,
+    .grid-form textarea:focus,
+    .attendance-inline input:focus,
+    .attendance-inline select:focus{
+        border-color:#93c5fd;
+        background:#fff;
+        box-shadow:0 0 0 4px rgba(37,99,235,0.10);
+    }
+
+    .btn-primary,
+    .btn-purple,
+    .btn-green,
+    .btn-outline,
+    .btn-success,
+    .btn-danger{
+        border:none;
+        padding:10px 14px;
+        border-radius:12px;
+        font-size:13px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        white-space:nowrap;
+    }
+
+    .btn-primary{
+        background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color:#fff;
+        box-shadow:0 14px 24px rgba(37,99,235,0.18);
+    }
+
+    .btn-purple{
+        background:linear-gradient(135deg, var(--accent), #6d28d9);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(124,58,237,0.18);
+    }
+
+    .btn-green,
+    .btn-success{
+        background:linear-gradient(135deg, #16a34a, #15803d);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(22,163,74,0.18);
+    }
+
+    .btn-danger{
+        background:linear-gradient(135deg, #ef4444, #dc2626);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(239,68,68,0.18);
+    }
+
+    .btn-outline{
+        background:#fff;
+        color:#1d4ed8;
+        border:1px solid #cfe0ff;
+    }
+
+    .btn-primary:hover,
+    .btn-purple:hover,
+    .btn-green:hover,
+    .btn-outline:hover,
+    .btn-success:hover,
+    .btn-danger:hover{
+        transform:translateY(-2px);
+    }
+
+    .inline-form{
+        margin:0;
+        display:inline-block;
+    }
+
+    .muted-note{
+        margin-top:10px;
+        font-size:13px;
+        color:#64748b;
+        line-height:1.6;
+    }
+
+    .attendance-inline{
+        display:grid;
+        grid-template-columns:1fr 100px;
+        gap:8px;
+        margin-bottom:8px;
+    }
+
+    .attendance-actions{
+        display:flex;
+        gap:8px;
+        flex-wrap:wrap;
+    }
+
+    @media (max-width: 1100px){
+        .staff-grid{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px){
+        .staff-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .staff-hero{
+            padding:22px 18px;
+        }
+
+        .staff-title{
+            font-size:25px;
+        }
+
+        .grid-form{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+
+        .attendance-inline{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="staff-wrapper">
+
+    <section class="staff-hero">
+        <div class="staff-hero-top">
+            <div>
+                <div class="staff-badge">📘 Staff Academic Workspace</div>
+                <h2 class="staff-title">Staff Dashboard</h2>
+                <p class="staff-subtitle">
+                    View your assigned timetable, track class completion, monitor your class students,
+                    take attendance, review prediction-based risk analysis, create assignment notifications and see dashboard alerts.
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Total Assigned Classes</span>
+                    <strong>{{ timetable|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Mapped Students</span>
+                    <strong>{{ assigned_students|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Completed Classes</span>
+                    <strong>{{ timetable|selectattr('completed')|list|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="staff-grid">
+
+        <div class="staff-card full">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Assignment Notifications</h3>
+                <p class="card-subtitle">
+                    Assignment alerts relevant to your staff role are shown here directly.
+                </p>
+            </div>
+
+            <div class="card-body">
+                {% if assignment_notifications %}
+                <div class="notif-list">
+                    {% for n in assignment_notifications %}
+                    <div class="notif-item">
+                        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                            <h4>{{ n.title }}</h4>
+                            <span class="notif-time">
+                                {{ n.created_at.strftime('%d-%m-%Y %I:%M %p') if n.created_at else '-' }}
+                            </span>
+                        </div>
+                        <span class="tag tag-info">Assignment Alert</span>
+                        <p>{{ n.message }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="muted-note">No assignment notifications available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="staff-card full">
+            <div class="card-head">
+                <div class="card-step">2</div>
+                <h3 class="card-title">Assigned Timetable</h3>
+                <p class="card-subtitle">
+                    Review your day-wise class schedule and mark pending sessions as completed.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Period</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>Section</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in timetable %}
+                            <tr>
+                                <td>{{ item.day }}</td>
+                                <td>{{ item.period }}</td>
+                                <td>{{ item.department }}</td>
+                                <td>{{ item.year or '-' }}</td>
+                                <td>{{ item.section }}</td>
+                                <td>{{ item.subject }}</td>
+                                <td>
+                                    {% if item.completed %}
+                                        <span class="status-pill status-completed">● Completed</span>
+                                    {% else %}
+                                        <span class="status-pill status-pending">● Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not item.completed %}
+                                    <form class="inline-form" method="POST" action="{{ url_for('complete', id=item.id) }}">
+                                        <button type="submit" class="btn-primary">Mark Completed</button>
+                                    </form>
+                                    {% else %}
+                                    <span style="color:#16a34a;font-weight:700;">Done</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8">No timetable assigned yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="staff-card">
+            <div class="card-head">
+                <div class="card-step">3</div>
+                <h3 class="card-title">Create Assignment Notification</h3>
+                <p class="card-subtitle">
+                    Create assignment alerts for your mapped class students.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <form class="grid-form" method="POST" action="{{ url_for('create_assignment_staff') }}">
+                    <div class="input-wrap">
+                        <label>Assignment Title</label>
+                        <input type="text" name="title" placeholder="Assignment Title" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Due Date</label>
+                        <input type="date" name="due_date" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Department ID</label>
+                        <input type="number" name="department_id" placeholder="Department ID" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Year</label>
+                        <input type="number" name="year" placeholder="Year" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Section</label>
+                        <input type="text" name="section" placeholder="Section" required>
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Subject ID</label>
+                        <input type="number" name="subject_id" placeholder="Subject ID (optional)">
+                    </div>
+
+                    <div class="input-wrap full-span">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Assignment description"></textarea>
+                    </div>
+
+                    <div class="full-span">
+                        <button type="submit" class="btn-purple">Create Assignment</button>
+                    </div>
+                </form>
+
+                <p class="muted-note">
+                    This directly sends assignment due alerts through the notification module.
+                </p>
+            </div>
+        </div>
+
+        <div class="staff-card">
+            <div class="card-head">
+                <div class="card-step">4</div>
+                <h3 class="card-title">Staff Notes</h3>
+                <p class="card-subtitle">
+                    Student prediction is based on attendance, marks and GPA using rule-based logic.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <ul style="margin:0;padding-left:18px;color:#475569;line-height:1.8;">
+                    <li>Low Risk → consistent attendance and stronger academic trend</li>
+                    <li>Medium Risk → moderate performance, needs monitoring</li>
+                    <li>High Risk → at-risk student, early intervention suggested</li>
+                    <li>Use the student detail page to review full academic profile</li>
+                    <li>Attendance can be taken directly from the student table below</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="staff-card full">
+            <div class="card-head">
+                <div class="card-step">5</div>
+                <h3 class="card-title">Assigned Students with Attendance Actions</h3>
+                <p class="card-subtitle">
+                    Staff can view their class students, review academic risk, open profile and take attendance directly.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Register No</th>
+                                <th>Section</th>
+                                <th>Attendance %</th>
+                                <th>CGPA</th>
+                                <th>Predicted GPA</th>
+                                <th>Risk</th>
+                                <th>Performance</th>
+                                <th>Profile</th>
+                                <th>Quick Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in assigned_students %}
+                            <tr>
+                                <td>{{ row.student.full_name }}</td>
+                                <td>{{ row.student.reg_no }}</td>
+                                <td>{{ row.student.section }}</td>
+                                <td>{{ row.attendance_pct }}%</td>
+                                <td>{{ row.summary.cgpa }}</td>
+                                <td>{{ row.prediction.predicted_gpa }}</td>
+                                <td>
+                                    {% if row.prediction.risk == 'Low' %}
+                                        <span class="risk-pill risk-low">Low Risk</span>
+                                    {% elif row.prediction.risk == 'Medium' %}
+                                        <span class="risk-pill risk-medium">Medium Risk</span>
+                                    {% else %}
+                                        <span class="risk-pill risk-high">High Risk</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ row.prediction.performance }}</td>
+                                <td>
+                                    <a href="{{ url_for('student_detail', student_id=row.student.id) }}" class="btn-outline">View Student</a>
+                                </td>
+                                <td>
+                                    <div class="attendance-inline">
+                                        <input type="date" class="today-date" name="display_date_{{ row.student.id }}">
+                                        <select name="display_period_{{ row.student.id }}" class="period-select">
+                                            <option value="1">Period 1</option>
+                                            <option value="2">Period 2</option>
+                                            <option value="3">Period 3</option>
+                                            <option value="4">Period 4</option>
+                                            <option value="5">Period 5</option>
+                                            <option value="6">Period 6</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="attendance-actions">
+                                        <form class="inline-form attendance-form" method="POST" action="{{ url_for('mark_student_attendance') }}">
+                                            <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                                            <input type="hidden" name="attendance_date" class="hidden-date">
+                                            <input type="hidden" name="period" class="hidden-period">
+                                            <input type="hidden" name="status" value="Present">
+                                            <button type="submit" class="btn-success">Present</button>
+                                        </form>
+
+                                        <form class="inline-form attendance-form" method="POST" action="{{ url_for('mark_student_attendance') }}">
+                                            <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                                            <input type="hidden" name="attendance_date" class="hidden-date">
+                                            <input type="hidden" name="period" class="hidden-period">
+                                            <input type="hidden" name="status" value="Absent">
+                                            <button type="submit" class="btn-danger">Absent</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="10">No assigned students found for this staff account.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="muted-note">
+                    Choose the date and period, then mark the student as Present or Absent directly from this dashboard.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const today = new Date().toISOString().split("T")[0];
+
+        document.querySelectorAll(".today-date").forEach(function(input){
+            if(!input.value){
+                input.value = today;
+            }
+        });
+
+        document.querySelectorAll("tr").forEach(function(row){
+            const dateInput = row.querySelector(".today-date");
+            const periodSelect = row.querySelector(".period-select");
+            const forms = row.querySelectorAll(".attendance-form");
+
+            if(dateInput && periodSelect && forms.length){
+                forms.forEach(function(form){
+                    const hiddenDate = form.querySelector(".hidden-date");
+                    const hiddenPeriod = form.querySelector(".hidden-period");
+
+                    form.addEventListener("submit", function(){
+                        hiddenDate.value = dateInput.value;
+                        hiddenPeriod.value = periodSelect.value;
+                    });
+                });
+            }
+        });
+    });
+</script>
+
+{% endblock %}

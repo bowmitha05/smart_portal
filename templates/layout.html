@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .admin-wrapper{
+        width:min(1400px, 96%);
+        margin:28px auto 40px;
+    }
+    .page-header{
+        margin-bottom:24px;
+    }
+    .page-title{
+        margin:0;
+        font-size:28px;
+        font-weight:800;
+        color:#0f172a;
+    }
+    .page-subtitle{
+        margin:8px 0 0;
+        color:#64748b;
+        font-size:15px;
+    }
+    .back-link{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        color:#2563eb;
+        text-decoration:none;
+        font-weight:600;
+        margin-bottom:16px;
+    }
+    .back-link:hover{
+        text-decoration:underline;
+    }
+</style>
+
+<div class="admin-wrapper">
+    <a href="{{ url_for('admin') }}" class="back-link">← Back to Dashboard</a>
+    
+    {% block feature_content %}{% endblock %}
+</div>
+
+{% endblock %}

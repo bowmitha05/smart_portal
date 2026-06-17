@@ -1,0 +1,488 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .parent-wrapper{
+        width:min(1350px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .parent-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .parent-hero-top{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        align-items:flex-start;
+    }
+
+    .parent-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:14px;
+    }
+
+    .parent-title{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .parent-subtitle{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(140px, 1fr));
+        gap:14px;
+        min-width:420px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .parent-grid{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(320px, 1fr));
+        gap:22px;
+        margin-bottom:24px;
+    }
+
+    .parent-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .parent-card.full{
+        grid-column:1 / -1;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .detail-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .detail-item{
+        display:flex;
+        justify-content:space-between;
+        gap:16px;
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        flex-wrap:wrap;
+    }
+
+    .detail-item strong{
+        color:#0f172a;
+    }
+
+    .detail-item span{
+        color:#475569;
+        font-weight:600;
+    }
+
+    .risk-pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .risk-low{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .risk-medium{
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .risk-high{
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    .tag{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .tag-danger{
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    .tag-warning{
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .tag-info{
+        background:#dbeafe;
+        color:#1d4ed8;
+    }
+
+    .notif-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .notif-item{
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        padding:16px;
+    }
+
+    .notif-item h4{
+        margin:0 0 8px;
+        font-size:16px;
+        color:#0f172a;
+    }
+
+    .notif-item p{
+        margin:8px 0 0;
+        color:#475569;
+        font-size:14px;
+        line-height:1.7;
+    }
+
+    .notif-time{
+        font-size:12px;
+        color:#64748b;
+        font-weight:600;
+    }
+
+    .btn-outline{
+        border:none;
+        padding:11px 16px;
+        border-radius:14px;
+        font-size:14px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        background:#fff;
+        color:#1d4ed8;
+        border:1px solid #cfe0ff;
+    }
+
+    .btn-outline:hover{
+        transform:translateY(-2px);
+    }
+
+    .empty-box{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        padding:28px;
+        color:#64748b;
+        font-size:15px;
+    }
+
+    @media (max-width: 1100px){
+        .parent-grid{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px){
+        .parent-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .parent-hero{
+            padding:22px 18px;
+        }
+
+        .parent-title{
+            font-size:25px;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="parent-wrapper">
+
+    <section class="parent-hero">
+        <div class="parent-hero-top">
+            <div>
+                <div class="parent-badge">👨‍👩‍👧 Parent Monitoring Panel</div>
+                <h2 class="parent-title">Parent Dashboard</h2>
+                <p class="parent-subtitle">
+                    Track linked student records including attendance, CGPA, credits earned,
+                    academic classification, performance prediction and absence alerts.
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Linked Students</span>
+                    <strong>{{ child_data|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Parent Access</span>
+                    <strong>Restricted</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>View Scope</span>
+                    <strong>Linked Only</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="parent-card full" style="margin-bottom:24px;">
+        <div class="card-head">
+            <div class="card-step">1</div>
+            <h3 class="card-title">Absence Notifications</h3>
+            <p class="card-subtitle">
+                If your child is marked absent, the alert will appear here directly.
+            </p>
+        </div>
+
+        <div class="card-body">
+            {% if absence_notifications %}
+            <div class="notif-list">
+                {% for n in absence_notifications %}
+                <div class="notif-item">
+                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <h4>{{ n.title }}</h4>
+                        <span class="notif-time">
+                            {{ n.created_at.strftime('%d-%m-%Y %I:%M %p') if n.created_at else '-' }}
+                        </span>
+                    </div>
+                    <span class="tag tag-danger">Absence Alert</span>
+                    <p>{{ n.message }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-box">
+                No absence alerts yet.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if child_data %}
+    <section class="parent-grid">
+        {% for row in child_data %}
+        <div class="parent-card">
+            <div class="card-head">
+                <div class="card-step">{{ loop.index + 1 }}</div>
+                <h3 class="card-title">{{ row.student.full_name }}</h3>
+                <p class="card-subtitle">
+                    Linked student academic overview.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <strong>Register Number</strong>
+                        <span>{{ row.student.reg_no }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Department</strong>
+                        <span>{{ row.student.department.name if row.student.department else 'N/A' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Year</strong>
+                        <span>{{ row.student.year }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Section</strong>
+                        <span>{{ row.student.section }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Attendance Percentage</strong>
+                        <span>{{ row.attendance_pct }}%</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>CGPA</strong>
+                        <span>{{ row.summary.cgpa }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Total Credits Earned</strong>
+                        <span>{{ row.summary.credits_earned }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Classification</strong>
+                        <span>{{ row.summary.classification }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Predicted GPA</strong>
+                        <span>{{ row.prediction.predicted_gpa }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Performance</strong>
+                        <span>{{ row.prediction.performance }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <strong>Risk Category</strong>
+                        <span>
+                            {% if row.prediction.risk == 'Low' %}
+                                <span class="risk-pill risk-low">Low Risk</span>
+                            {% elif row.prediction.risk == 'Medium' %}
+                                <span class="risk-pill risk-medium">Medium Risk</span>
+                            {% else %}
+                                <span class="risk-pill risk-high">High Risk</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div style="margin-top:18px;">
+                    <a href="{{ url_for('student_detail', student_id=row.student.id) }}" class="btn-outline">
+                        View Full Student Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    {% else %}
+    <div class="empty-box">
+        No students are linked to this parent account yet.
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

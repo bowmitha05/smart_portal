@@ -1,0 +1,37 @@
+{% raw %}
+<style>
+    :root{ --primary:#2563eb; --primary-dark:#1d4ed8; --accent:#7c3aed; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:#ffffff; --shadow:0 18px 45px rgba(15, 23, 42, 0.10); }
+    *{ box-sizing:border-box; }
+    .admin-card{ background:var(--card); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:28px; }
+    .admin-card.full{ grid-column:1 / -1; }
+    .card-head{ padding:22px 24px 14px; border-bottom:1px solid #eef2f7; background:linear-gradient(180deg, #ffffff, #fbfdff); }
+    .card-step{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:12px; background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; font-weight:700; font-size:15px; margin-bottom:12px; box-shadow:0 10px 20px rgba(37,99,235,0.18); }
+    .card-title{ margin:0; font-size:22px; color:var(--text); font-weight:800; }
+    .card-subtitle{ margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .card-body{ padding:24px; background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%); }
+    .search-box{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .search-box form{ display:flex; gap:12px; width:100%; flex-wrap:wrap; }
+    .search-box input{ flex:1; min-width:260px; border:1px solid #dbe4ee; background:#f8fafc; color:#0f172a; border-radius:14px; padding:13px 14px; font-size:14px; outline:none; }
+    .compact-note{ font-size:12px; color:#64748b; margin-top:8px; }
+    .btn-primary{ border:none; padding:13px 18px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; transition:0.25s ease; color:#fff; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow:0 14px 24px rgba(37,99,235,0.18); }
+    .btn-primary:hover{ transform:translateY(-2px); filter:brightness(1.03); }
+    @media (max-width: 768px){ .card-head, .card-body{ padding:18px; } }
+</style>
+{% endraw %}
+
+<div class="admin-card full" id="feature-14">
+    <div class="card-head">
+        <div class="card-step">14</div>
+        <h3 class="card-title">Role-Based Search</h3>
+        <p class="card-subtitle">Quick search for users and academic records from the admin panel.</p>
+    </div>
+    <div class="card-body">
+        <div class="search-box">
+            <form method="GET" action="{{ url_for('search') }}">
+                <input type="text" name="q" placeholder="Search by name, register number, username or staff code" required>
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+        </div>
+        <p class="compact-note">Voice search can be used from the global topbar.</p>
+    </div>
+</div>

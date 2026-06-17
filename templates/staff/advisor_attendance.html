@@ -1,0 +1,57 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Class Attendance</h1>
+        <p class="page-subtitle">Attendance records for your students</p>
+    </div>
+</div>
+
+<div class="staff-card">
+    <div class="card-body">
+        {% if student_attendance %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Register No</th>
+                    <th>Name</th>
+                    <th>Attendance %</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in student_attendance %}
+                <tr>
+                    <td><strong>{{ data.student.reg_no }}</strong></td>
+                    <td>{{ data.student.full_name }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="progress-bar" style="width:100px;">
+                                <div class="progress-fill" style="width: {{ data.attendance_pct }}%;"></div>
+                            </div>
+                            <span>{{ data.attendance_pct }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if data.attendance_pct >= 75 %}
+                        <span class="status-pill status-present">Good</span>
+                        {% elif data.attendance_pct >= 50 %}
+                        <span class="status-pill status-late">Warning</span>
+                        {% else %}
+                        <span class="status-pill status-absent">Low</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">✅</div>
+            <p>No attendance records found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

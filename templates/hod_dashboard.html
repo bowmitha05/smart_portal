@@ -1,0 +1,599 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .admin-wrapper{
+        width:min(1400px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .admin-hero{
+        position:relative;
+        overflow:hidden;
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.28), transparent 30%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.30), transparent 28%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:34px 32px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:28px;
+    }
+
+    .admin-hero::after{
+        content:"";
+        position:absolute;
+        right:-60px;
+        top:-60px;
+        width:220px;
+        height:220px;
+        background:rgba(255,255,255,0.06);
+        border-radius:50%;
+    }
+
+    .hero-top{
+        display:flex;
+        justify-content:space-between;
+        align-items:flex-start;
+        gap:20px;
+        flex-wrap:wrap;
+        position:relative;
+        z-index:1;
+    }
+
+    .hero-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:16px;
+        backdrop-filter: blur(8px);
+    }
+
+    .admin-title{
+        margin:0;
+        font-size:32px;
+        font-weight:800;
+    }
+
+    .admin-subtitle{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(4, minmax(140px, 1fr));
+        gap:14px;
+        min-width:560px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .section-grid{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(320px, 1fr));
+        gap:22px;
+        margin-bottom:28px;
+    }
+
+    .admin-card{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:26px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+        scroll-margin-top: 90px;
+    }
+
+    .admin-card.full{
+        grid-column:1 / -1;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .table-shell{
+        overflow:auto;
+        border:1px solid #e7edf5;
+        border-radius:18px;
+        background:#fff;
+    }
+
+    .modern-table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:960px;
+    }
+
+    .modern-table thead th{
+        background:linear-gradient(180deg, #eff6ff, #e0ecff);
+        color:#1e3a8a;
+        text-align:left;
+        font-size:13px;
+        padding:15px 16px;
+        font-weight:800;
+        border-bottom:1px solid #dbe7fb;
+        white-space:nowrap;
+    }
+
+    .modern-table tbody td{
+        padding:15px 16px;
+        border-bottom:1px solid #edf2f7;
+        font-size:14px;
+        color:#334155;
+        vertical-align:middle;
+    }
+
+    .modern-table tbody tr:nth-child(even){
+        background:#fcfdff;
+    }
+
+    .modern-table tbody tr:hover{
+        background:#f8fbff;
+    }
+
+    .search-box{
+        display:flex;
+        gap:12px;
+        align-items:center;
+        flex-wrap:wrap;
+    }
+
+    .search-box form{
+        display:flex;
+        gap:12px;
+        width:100%;
+        flex-wrap:wrap;
+    }
+
+    .search-box input{
+        flex:1;
+        min-width:260px;
+        border:1px solid #dbe4ee;
+        background:#f8fafc;
+        color:#0f172a;
+        border-radius:14px;
+        padding:13px 14px;
+        font-size:14px;
+        outline:none;
+    }
+
+    .search-actions{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:16px;
+    }
+
+    .btn-primary,
+    .btn-purple,
+    .btn-outline,
+    .btn-warning,
+    .btn-success{
+        border:none;
+        padding:11px 16px;
+        border-radius:14px;
+        font-size:14px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        white-space:nowrap;
+    }
+
+    .btn-primary{
+        background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color:#fff;
+        box-shadow:0 14px 24px rgba(37,99,235,0.18);
+    }
+
+    .btn-purple{
+        background:linear-gradient(135deg, var(--accent), #6d28d9);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(124,58,237,0.18);
+    }
+
+    .btn-outline{
+        background:#fff;
+        color:#1d4ed8;
+        border:1px solid #cfe0ff;
+    }
+
+    .btn-warning{
+        background:linear-gradient(135deg, #f59e0b, #d97706);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(245,158,11,0.18);
+    }
+
+    .btn-success{
+        background:linear-gradient(135deg, #16a34a, #15803d);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(22,163,74,0.18);
+    }
+
+    .btn-primary:hover,
+    .btn-purple:hover,
+    .btn-outline:hover,
+    .btn-warning:hover,
+    .btn-success:hover{
+        transform:translateY(-2px);
+    }
+
+    .muted-note{
+        margin-top:10px;
+        font-size:13px;
+        color:#64748b;
+        line-height:1.6;
+    }
+
+    .pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+        background:#eef2ff;
+        color:#4338ca;
+    }
+
+    .summary-grid{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:14px;
+    }
+
+    .summary-box{
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+    }
+
+    .summary-box strong{
+        color:#0f172a;
+        display:block;
+        margin-bottom:6px;
+    }
+
+    .section-pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:6px 10px;
+        border-radius:999px;
+        background:#eff6ff;
+        color:#1d4ed8;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    @media (max-width: 1100px){
+        .section-grid{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(2, 1fr);
+        }
+
+        .summary-grid{
+            grid-template-columns:1fr;
+        }
+    }
+
+    @media (max-width: 768px){
+        .admin-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .admin-hero{
+            padding:22px 18px;
+        }
+
+        .admin-title{
+            font-size:25px;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="admin-wrapper">
+
+    <section class="admin-hero">
+        <div class="hero-top">
+            <div>
+                <div class="hero-badge">🎯 HOD Dashboard</div>
+                <h2 class="admin-title">Department Head Overview</h2>
+                <p class="admin-subtitle">
+                    Monitor department staff, students, academic performance, attendance and more.
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Total Staff</span>
+                    <strong>{{ total_staff }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Total Students</span>
+                    <strong>{{ total_students }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Subjects</span>
+                    <strong>{{ total_subjects }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Avg Attendance</span>
+                    <strong>{{ avg_attendance }}%</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-grid">
+
+        <div class="admin-card full">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Department Search & Actions</h3>
+                <p class="card-subtitle">
+                    Search students and staff across your entire department and use quick department actions.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="search-box">
+                    <form method="GET" action="{{ url_for('search') }}">
+                        <input type="text" id="hodSearchInput" name="q" placeholder="Search by name, register number, username or staff code" required>
+                        <button type="submit" class="btn-primary">Search</button>
+                    </form>
+                </div>
+
+                <div class="search-actions">
+                    <a href="{{ url_for('export_users', type='pdf') }}" class="btn-purple">Export Department PDF</a>
+                    <a href="{{ url_for('export_users', type='excel') }}" class="btn-outline">Export Department Excel</a>
+                    <a href="{{ url_for('attendance_report') }}" class="btn-warning">Staff Attendance Report</a>
+                </div>
+
+                <p class="muted-note">
+                    HOD access is limited to department-wide records only. Search will return only your department data.
+                </p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="card-head">
+                <div class="card-step">2</div>
+                <h3 class="card-title">Department Staff</h3>
+                <p class="card-subtitle">
+                    All staff members visible within your department scope.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table" style="min-width:780px;">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Staff Code</th>
+                                <th>Section</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for staff in staffs %}
+                            <tr>
+                                <td>{{ staff.full_name }}</td>
+                                <td>{{ staff.username }}</td>
+                                <td><span class="pill">{{ staff.role|upper }}</span></td>
+                                <td>{{ staff.staff_code or '-' }}</td>
+                                <td>
+                                    {% if staff.section %}
+                                        <span class="section-pill">{{ staff.section }}</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5">No department staff found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="muted-note">
+                    Includes staff, HOD and batch advisors mapped under this department.
+                </p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="card-head">
+                <div class="card-step">3</div>
+                <h3 class="card-title">Department Summary</h3>
+                <p class="card-subtitle">
+                    Quick overview for academic administration and monitoring.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <strong>Total Students</strong>
+                        <span>{{ students|length }}</span>
+                    </div>
+                    <div class="summary-box">
+                        <strong>Total Staff</strong>
+                        <span>{{ staffs|length }}</span>
+                    </div>
+                    <div class="summary-box">
+                        <strong>Role Visibility</strong>
+                        <span>Department-wide only</span>
+                    </div>
+                    <div class="summary-box">
+                        <strong>Available Actions</strong>
+                        <span>Search, Export, Attendance Report, Student View</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card full">
+            <div class="card-head">
+                <div class="card-step">4</div>
+                <h3 class="card-title">Department Students</h3>
+                <p class="card-subtitle">
+                    Open any student profile in your department to view marks, GPA, CGPA, attendance and predictive analysis.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Register No</th>
+                                <th>Year</th>
+                                <th>Section</th>
+                                <th>Username</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student.full_name }}</td>
+                                <td>{{ student.reg_no }}</td>
+                                <td>{{ student.year }}</td>
+                                <td>
+                                    {% if student.section %}
+                                        <span class="section-pill">{{ student.section }}</span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ student.username }}</td>
+                                <td>
+                                    <a href="{{ url_for('student_detail', student_id=student.id) }}" class="btn-outline">View Student</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6">No department students found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="muted-note">
+                    Student detail page includes academic summary, attendance percentage and predictive analysis.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

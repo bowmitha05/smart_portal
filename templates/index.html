@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block sidebar %}<style>.sidebar, #sidebarMenu, .overlay, #sidebarOverlay, .menu-btn { display: none !important; }</style>{% endblock %}
+{% block overlay %}{% endblock %}
+{% block content %}
+
+<section class="hero-section">
+    <div class="hero-left">
+        <span class="tag">Admissions Open 2026</span>
+        <h2>Welcome to VV College of Engineering</h2>
+        <p>
+            A future-ready engineering institution focused on innovation,
+            employability, academic excellence and student success.
+        </p>
+
+        <div class="hero-actions">
+            <a class="primary-btn" href="{{ url_for('admission') }}">Explore Admission</a>
+            <a class="secondary-btn" href="{{ url_for('departments') }}">View Departments</a>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <div class="slider">
+            <div class="slide slide1">
+                <div class="slide-overlay">Modern Campus Infrastructure</div>
+            </div>
+            <div class="slide slide2">
+                <div class="slide-overlay">Placement Focused Learning</div>
+            </div>
+            <div class="slide slide3">
+                <div class="slide-overlay">Advanced Labs & Innovation Spaces</div>
+            </div>
+            <div class="slide slide4">
+                <div class="slide-overlay">College Excellence</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-head">
+        <h3>Our Departments</h3>
+        <p>Explore the academic programs offered at VV College of Engineering.</p>
+    </div>
+
+    <div class="dept-grid">
+        {% for dept in departments %}
+        <div class="dept-card">
+            <div class="dept-icon">{{ dept.code[:2] }}</div>
+            <h4>{{ dept.name }}</h4>
+            <p>{{ dept.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section-block stats-section">
+    <div class="stat-card">
+        <h3>7+</h3>
+        <p>Academic Departments</p>
+    </div>
+    <div class="stat-card">
+        <h3>1000+</h3>
+        <p>Students Learning</p>
+    </div>
+    <div class="stat-card">
+        <h3>Industry</h3>
+        <p>Placement Orientation</p>
+    </div>
+    <div class="stat-card">
+        <h3>Smart</h3>
+        <p>Digital Campus Support</p>
+    </div>
+</section>
+
+{% endblock %}

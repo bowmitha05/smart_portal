@@ -1,0 +1,132 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Timetable</h1>
+        <p class="page-subtitle">View your weekly class schedule</p>
+    </div>
+</div>
+
+<!-- Today's Classes -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📅 Today's Classes - {{ today }}</h3>
+    </div>
+    <div class="card-body">
+        {% if today_classes %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>Subject</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls in today_classes %}
+                <tr class="{% if cls.period == current_period %}current-class{% endif %}">
+                    <td>
+                        <strong>Period {{ cls.period }}</strong>
+                        {% if cls.period == current_period %}
+                        <span class="status-pill status-present" style="margin-left:8px;">● Current</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ cls.subject }}</strong></td>
+                    <td>{{ cls.department }}</td>
+                    <td>{{ cls.year or '-' }}</td>
+                    <td>{{ cls.section }}</td>
+                    <td>
+                        {% if cls.completed %}
+                        <span class="status-pill status-present">● Completed</span>
+                        {% else %}
+                        <span class="status-pill status-late">● Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('staff_attendance') }}?subject_id={{ cls.subject_id }}&period={{ cls.period }}" class="btn btn-primary" style="padding:6px 12px;font-size:12px;">
+                            🎯 Start Class
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📅</div>
+            <p>No classes scheduled for today</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Weekly Timetable -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📊 Weekly Timetable</h3>
+    </div>
+    <div class="card-body">
+        <div class="timetable-grid">
+            <!-- Header Row -->
+            <div class="timetable-cell timetable-header">Day</div>
+            <div class="timetable-cell timetable-header">Period 1</div>
+            <div class="timetable-cell timetable-header">Period 2</div>
+            <div class="timetable-cell timetable-header">Period 3</div>
+            <div class="timetable-cell timetable-header">Period 4</div>
+            <div class="timetable-cell timetable-header">Period 5</div>
+            <div class="timetable-cell timetable-header">Period 6</div>
+
+            {% for day in days %}
+            <div class="timetable-cell timetable-period">{{ day }}</div>
+            {% for period in periods %}
+            {% set cell = timetable_map[day][period] if day in timetable_map and period in timetable_map[day] else None %}
+            <div class="timetable-cell {% if cell %}subject{% endif %} {% if cell and day == today_str and period == current_period %}current{% endif %}">
+                {% if cell %}
+                <div style="font-size:12px;">
+                    <strong>{{ cell.subject }}</strong>
+                    <div style="color:var(--muted);font-size:11px;">{{ cell.section }}</div>
+                </div>
+                {% else %}
+                <span style="color:var(--line);">-</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📌 Legend</h3>
+    </div>
+    <div class="card-body">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:20px;height:20px;background:#eff6ff;border-radius:4px;"></div>
+                <span>Scheduled Class</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:20px;height:20px;background:#dcfce7;border:2px solid #16a34a;border-radius:4px;"></div>
+                <span>Current Class</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:20px;height:20px;background:#fff;border:1px solid #e2e8f0;border-radius:4px;"></div>
+                <span>No Class</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .current-class {
+        background: #f0fdf4 !important;
+    }
+</style>
+{% endblock %}

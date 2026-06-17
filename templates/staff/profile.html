@@ -1,0 +1,219 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">View and manage your profile information</p>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <!-- Profile Info -->
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">👤 Personal Information</h3>
+            <button class="btn btn-outline" onclick="openModal('editProfileModal')">✏️ Edit Profile</button>
+        </div>
+        <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Full Name</span>
+                    <span style="font-weight:600;">{{ current_user.full_name }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Staff ID</span>
+                    <span style="font-weight:600;">{{ current_user.staff_code or 'N/A' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Username</span>
+                    <span style="font-weight:600;">{{ current_user.username }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Email</span>
+                    <span style="font-weight:600;">{{ current_user.email or 'Not set' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Department</span>
+                    <span style="font-weight:600;">{{ current_user.department.name if current_user.department else 'Not assigned' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <span style="color:var(--muted);">Role</span>
+                    <span style="font-weight:600;">{{ current_user.role|title }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security -->
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">🔐 Security</h3>
+        </div>
+        <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+                <div style="padding:16px;background:#f8fafc;border-radius:8px;">
+                    <h4 style="margin:0 0 8px;font-size:14px;">Change Password</h4>
+                    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Update your account password</p>
+                    <button class="btn btn-primary" onclick="openModal('changePasswordModal')">Change Password</button>
+                </div>
+                <div style="padding:16px;background:#f8fafc;border-radius:8px;">
+                    <h4 style="margin:0 0 8px;font-size:14px;">Face Verification</h4>
+                    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Manage face authentication</p>
+                    {% if current_user.face_image_path %}
+                    <span class="status-pill status-present">● Face Registered</span>
+                    {% else %}
+                    <span class="status-pill status-absent">● Not Registered</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned Subjects -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📚 Assigned Subjects</h3>
+    </div>
+    <div class="card-body">
+        {% if assigned_subjects %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                    <th>Credits</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sa in assigned_subjects %}
+                <tr>
+                    <td>{{ sa.subject.code }}</td>
+                    <td><strong>{{ sa.subject.name }}</strong></td>
+                    <td>{{ sa.subject.department.code }}</td>
+                    <td>{{ sa.subject.year }}</td>
+                    <td>{{ sa.subject.section }}</td>
+                    <td>{{ sa.subject.credits }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p>No subjects assigned yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Login History -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📋 Login History (Face Verification Logs)</h3>
+    </div>
+    <div class="card-body">
+        {% if login_history %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Login Time</th>
+                    <th>Status</th>
+                    <th>Face Verified</th>
+                    <th>Verification Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in login_history %}
+                <tr>
+                    <td>{{ log.attendance_date.strftime('%d-%m-%Y') }}</td>
+                    <td>{{ log.login_time.strftime('%I:%M %p') if log.login_time else '-' }}</td>
+                    <td>
+                        {% if log.status == 'Present' %}
+                        <span class="status-pill status-present">● Present</span>
+                        {% elif log.status == 'Late' %}
+                        <span class="status-pill status-late">● Late</span>
+                        {% else %}
+                        <span class="status-pill status-absent">● Absent</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.face_verified %}
+                        <span class="status-pill status-present">● Yes</span>
+                        {% else %}
+                        <span class="status-pill status-absent">● No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.verification_time.strftime('%I:%M %p') if log.verification_time else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>No login history available</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Edit Profile</h3>
+            <button class="modal-close" onclick="closeModal('editProfileModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{{ url_for('staff_update_profile') }}">
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ current_user.full_name }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ current_user.email or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Staff Code</label>
+                    <input type="text" name="staff_code" value="{{ current_user.staff_code or '' }}">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal-overlay" id="changePasswordModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Change Password</h3>
+            <button class="modal-close" onclick="closeModal('changePasswordModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{{ url_for('staff_change_password') }}">
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password" required>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" required>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

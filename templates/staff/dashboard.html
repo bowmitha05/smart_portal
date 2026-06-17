@@ -1,0 +1,284 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {% if current_user.role == 'hod' %}HOD Dashboard
+            {% elif current_user.role == 'advisor' %}Advisor Dashboard
+            {% else %}Staff Dashboard{% endif %}
+        </h1>
+        <p class="page-subtitle">Welcome back, {{ session.get('name', 'Staff') }}!</p>
+    </div>
+    <div class="quick-actions">
+        <a href="{{ url_for('staff_attendance') }}" class="btn btn-primary">📊 Take Attendance</a>
+        <a href="{{ url_for('staff_marks') }}" class="btn btn-success">📝 Enter Marks</a>
+    </div>
+</div>
+
+<!-- Role-specific Header Info -->
+{% if current_user.role == 'hod' %}
+<div class="staff-card" style="background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h3 style="margin: 0 0 8px; font-size: 20px;">🏢 Department Head</h3>
+            <p style="margin: 0; opacity: 0.9;">Managing {{ department_name|default('Your Department') }}</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <a href="{{ url_for('department_staff') }}" class="btn" style="background: rgba(255,255,255,0.2); color: #fff;">👥 Staff</a>
+            <a href="{{ url_for('department_students') }}" class="btn" style="background: rgba(255,255,255,0.2); color: #fff;">🎓 Students</a>
+        </div>
+    </div>
+</div>
+{% elif current_user.role == 'advisor' %}
+<div class="staff-card" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h3 style="margin: 0 0 8px; font-size: 20px;">🏫 Class Advisor</h3>
+            <p style="margin: 0; opacity: 0.9;">Class: {{ current_user.year }} Year - {{ current_user.section }} Section</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <a href="{{ url_for('advisor_students') }}" class="btn" style="background: rgba(255,255,255,0.2); color: #fff;">🎓 My Students</a>
+            <a href="{{ url_for('advisor_performance') }}" class="btn" style="background: rgba(255,255,255,0.2); color: #fff;">📊 Performance</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">📅</div>
+        <div class="stat-info">
+            <h4>Today's Classes</h4>
+            <div class="value">{{ today_classes|length }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info">
+            <h4>Total Students</h4>
+            <div class="value">{{ total_students }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">✅</div>
+        <div class="stat-info">
+            <h4>Present Today</h4>
+            <div class="value">{{ today_present }}/{{ total_students }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">📢</div>
+        <div class="stat-info">
+            <h4>Notifications</h4>
+            <div class="value">{{ notifications|length }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- HOD: Department Stats -->
+{% if current_user.role == 'hod' %}
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon purple">👨‍🏫</div>
+        <div class="stat-info">
+            <h4>Department Staff</h4>
+            <div class="value">{{ dept_staff_count|default(0) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">🎓</div>
+        <div class="stat-info">
+            <h4>Department Students</h4>
+            <div class="value">{{ dept_students_count|default(0) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">📚</div>
+        <div class="stat-info">
+            <h4>Subjects</h4>
+            <div class="value">{{ dept_subjects_count|default(0) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">📊</div>
+        <div class="stat-info">
+            <h4>Avg Attendance</h4>
+            <div class="value">{{ dept_avg_attendance|default(0) }}%</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Advisor: Class Stats -->
+{% if current_user.role == 'advisor' %}
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon blue">🎓</div>
+        <div class="stat-info">
+            <h4>My Students</h4>
+            <div class="value">{{ class_students_count|default(0) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">📊</div>
+        <div class="stat-info">
+            <h4>Class Avg GPA</h4>
+            <div class="value">{{ class_avg_gpa|default(0.0) }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">✅</div>
+        <div class="stat-info">
+            <h4>Class Attendance</h4>
+            <div class="value">{{ class_avg_attendance|default(0) }}%</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">⚠️</div>
+        <div class="stat-info">
+            <h4>At Risk Students</h4>
+            <div class="value">{{ at_risk_count|default(0) }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Today's Classes -->
+{% if today_classes %}
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📅 Today's Classes</h3>
+        <a href="{{ url_for('staff_timetable') }}" class="btn btn-outline">View Full Timetable</a>
+    </div>
+    <div class="card-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>Subject</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls in today_classes %}
+                <tr>
+                    <td>Period {{ cls.period }}</td>
+                    <td><strong>{{ cls.subject }}</strong></td>
+                    <td>{{ cls.department }}</td>
+                    <td>{{ cls.year or '-' }}</td>
+                    <td>{{ cls.section }}</td>
+                    <td>
+                        <a href="{{ url_for('staff_attendance') }}?subject_id={{ cls.subject_id }}&period={{ cls.period }}" class="btn btn-primary" style="padding:6px 12px;font-size:12px;">
+                            Take Attendance
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Stats Row -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <!-- Assigned Subjects -->
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">📚 My Subjects</h3>
+            <a href="{{ url_for('staff_subjects') }}" class="btn btn-outline">View All</a>
+        </div>
+        <div class="card-body">
+            {% if assigned_subjects %}
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                {% for sub in assigned_subjects[:5] %}
+                <div class="subject-card" style="margin:0;padding:12px;">
+                    <h4 style="margin:0;font-size:14px;">{{ sub.subject.name }}</h4>
+                    <div class="meta">{{ sub.subject.department.code }} | {{ sub.subject.year }} Year | {{ sub.subject.section }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:30px;">
+                <p>No subjects assigned yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Notifications -->
+    <div class="staff-card">
+        <div class="card-header">
+            <h3 class="card-title">🔔 Recent Notifications</h3>
+            <a href="{{ url_for('staff_notifications') }}" class="btn btn-outline">View All</a>
+        </div>
+        <div class="card-body">
+            {% if notifications %}
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                {% for notif in notifications[:5] %}
+                <div class="notif-item" style="margin:0;">
+                    <h4>{{ notif.title }}</h4>
+                    <p>{{ notif.message }}</p>
+                    <div class="notif-time">{{ notif.created_at.strftime('%d-%m-%Y %I:%M %p') if notif.created_at else '-' }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:30px;">
+                <p>No notifications</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance Summary -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📊 Attendance Overview</h3>
+        <a href="{{ url_for('staff_attendance') }}" class="btn btn-outline">Manage Attendance</a>
+    </div>
+    <div class="card-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Class</th>
+                    <th>Total Students</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in attendance_summary %}
+                <tr>
+                    <td><strong>{{ sub.subject_name }}</strong></td>
+                    <td>{{ sub.section }}</td>
+                    <td>{{ sub.total }}</td>
+                    <td><span class="status-pill status-present">● {{ sub.present }}</span></td>
+                    <td><span class="status-pill status-absent">● {{ sub.absent }}</span></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="progress-bar" style="width:100px;">
+                                <div class="progress-fill" style="width: {{ sub.percentage|default(0)|int }}%;"></div>
+                            </div>
+                            <span>{{ sub.percentage }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center;">No attendance records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

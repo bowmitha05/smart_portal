@@ -1,0 +1,54 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Staff</h1>
+        <p class="page-subtitle">View all staff members in your department</p>
+    </div>
+</div>
+
+<div class="staff-card">
+    <div class="card-body">
+        {% if staffs %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for staff in staffs %}
+                <tr>
+                    <td><strong>{{ staff.full_name }}</strong></td>
+                    <td>{{ staff.username }}</td>
+                    <td>
+                        <span class="status-pill {% if staff.role == 'hod' %}status-present{% elif staff.role == 'advisor' %}status-late{% else %}status-absent{% endif %}">
+                            {{ staff.role|upper }}
+                        </span>
+                    </td>
+                    <td>{{ staff.email or '-' }}</td>
+                    <td>
+                        {% if staff.is_active %}
+                        <span class="status-pill status-present">Active</span>
+                        {% else %}
+                        <span class="status-pill status-absent">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <p>No staff members found in your department</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

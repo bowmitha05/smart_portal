@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="login-page">
+    <div class="login-left">
+        <span class="tag">Secure Access</span>
+        <h2>College Portal Login</h2>
+        <p>
+            Admin can manage departments, staff, students, parents, timetable, marks,
+            exams, assignments and reports. Staff can view assigned classes and students.
+            HOD can monitor the full department. Batch Advisor can monitor assigned batch students.
+            Students can view marks, GPA, CGPA and prediction details. Parents can view linked student updates.
+        </p>
+    </div>
+
+    <div class="login-card">
+        <h3>Sign In</h3>
+        <form method="POST">
+            <label>Username</label>
+            <input type="text" name="username" required>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button type="submit" class="primary-btn full-btn">Login</button>
+        </form>
+        <p class="small-note">
+            No signup option available. Credentials are created and provided only by Admin.
+        </p>
+        <p class="small-note">
+            Supported roles: Admin, Staff, HOD, Batch Advisor, Student and Parent.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

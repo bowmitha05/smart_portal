@@ -1,0 +1,471 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .search-wrapper{
+        width:min(1300px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .search-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .search-hero-top{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        align-items:flex-start;
+    }
+
+    .search-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:14px;
+    }
+
+    .search-hero h2{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .search-hero p{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(140px, 1fr));
+        gap:14px;
+        min-width:420px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .search-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:22px;
+    }
+
+    .search-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .search-card.full{
+        grid-column:1 / -1;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:#0f172a;
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:#64748b;
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .result-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .result-item{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+        padding:16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+    }
+
+    .result-item strong{
+        color:#0f172a;
+        font-size:15px;
+    }
+
+    .result-item span{
+        color:#475569;
+        font-size:14px;
+        display:block;
+        margin-top:4px;
+        line-height:1.6;
+    }
+
+    .pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:6px 10px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+        background:#eef2ff;
+        color:#4338ca;
+        margin-top:8px;
+    }
+
+    .btn-outline{
+        border:none;
+        padding:10px 14px;
+        border-radius:12px;
+        font-size:13px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        background:#fff;
+        color:#1d4ed8;
+        border:1px solid #cfe0ff;
+        white-space:nowrap;
+    }
+
+    .btn-outline:hover{
+        transform:translateY(-2px);
+    }
+
+    .empty-note{
+        color:#64748b;
+        font-size:14px;
+        line-height:1.7;
+        padding:10px 2px;
+    }
+
+    .summary-grid{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:14px;
+    }
+
+    .summary-box{
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+    }
+
+    .summary-box strong{
+        display:block;
+        margin-bottom:6px;
+        color:#0f172a;
+    }
+
+    @media (max-width: 1000px){
+        .search-grid{
+            grid-template-columns:1fr;
+        }
+
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(3, 1fr);
+        }
+
+        .summary-grid{
+            grid-template-columns:1fr;
+        }
+    }
+
+    @media (max-width: 768px){
+        .search-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .search-hero{
+            padding:22px 18px;
+        }
+
+        .search-hero h2{
+            font-size:25px;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="search-wrapper">
+
+    <section class="search-hero">
+        <div class="search-hero-top">
+            <div>
+                <div class="search-badge">🔎 Smart Search Panel</div>
+                <h2>Search Results</h2>
+                <p>
+                    Showing role-based search results for:
+                    <strong>{{ keyword if keyword else 'No keyword entered' }}</strong>
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Student Results</span>
+                    <strong>{{ students|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Staff Results</span>
+                    <strong>{{ staffs|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Total Matches</span>
+                    <strong>{{ (students|length) + (staffs|length) }}</strong>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Date Range Filter -->
+        <div style="margin-top:20px; padding:16px; background:rgba(255,255,255,0.08); border-radius:14px;">
+            <form method="GET" action="{{ url_for('search') }}" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <input type="hidden" name="q" value="{{ keyword }}">
+                <label style="color:#cbd5e1; font-size:14px; font-weight:600;">Attendance Date Range:</label>
+                <input type="date" name="from_date" value="{{ from_date }}" style="padding:8px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:14px;">
+                <span style="color:#cbd5e1;">to</span>
+                <input type="date" name="to_date" value="{{ to_date }}" style="padding:8px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:14px;">
+                <button type="submit" style="padding:8px 16px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-weight:700; cursor:pointer;">Filter</button>
+                {% if from_date or to_date %}
+                <a href="{{ url_for('search', q=keyword) }}" style="padding:8px 16px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; text-decoration:none; font-size:14px;">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+
+    <section class="search-grid">
+
+        <div class="search-card full">
+            <div class="card-head">
+                <h3 class="card-title">Search Summary</h3>
+                <p class="card-subtitle">
+                    Results are filtered based on your role and allowed access scope.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <strong>Keyword</strong>
+                        <span>{{ keyword if keyword else '-' }}</span>
+                    </div>
+                    <div class="summary-box">
+                        <strong>Student Matches</strong>
+                        <span>{{ students|length }}</span>
+                    </div>
+                    <div class="summary-box">
+                        <strong>Staff Matches</strong>
+                        <span>{{ staffs|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-card">
+            <div class="card-head">
+                <h3 class="card-title">Student Results</h3>
+                <p class="card-subtitle">
+                    Matching student records within your allowed access scope.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="result-list">
+                    {% for s in students %}
+                    <div class="result-item">
+                        <div style="flex:1;">
+                            <strong>{{ s.full_name }}</strong>
+                            <span>
+                                Register No: {{ s.reg_no or '-' }}<br>
+                                Username: {{ s.username }}<br>
+                                Year: {{ s.year or '-' }} • Section: {{ s.section or '-' }}
+                            </span>
+                            <span class="pill">STUDENT</span>
+                            
+                            <!-- Attendance Details -->
+                            {% if student_attendance.get(s.id) %}
+                            <div style="margin-top:12px; padding:12px; background:#f0fdf4; border-radius:12px; border:1px solid #bbf7d0;">
+                                <strong style="color:#166534; font-size:13px;">📊 Attendance (Date Range)</strong>
+                                <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap;">
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#16a34a;">{{ student_attendance[s.id].present }}</span>
+                                        <span style="font-size:11px; color:#64748b;">Present</span>
+                                    </div>
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#ef4444;">{{ student_attendance[s.id].total - student_attendance[s.id].present }}</span>
+                                        <span style="font-size:11px; color:#64748b;">Absent</span>
+                                    </div>
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#2563eb;">{{ student_attendance[s.id].percentage }}%</span>
+                                        <span style="font-size:11px; color:#64748b;">Attendance</span>
+                                    </div>
+                                </div>
+                                {% if student_attendance[s.id].records %}
+                                <div style="margin-top:8px; font-size:12px; color:#64748b;">
+                                    <strong>Recent:</strong> 
+                                    {% for rec in student_attendance[s.id].records %}
+                                    <span style="margin-right:8px;">{{ rec.attendance_date.strftime('%d-%m') }}:{{ rec.status|upper }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('student_detail', student_id=s.id) }}" class="btn-outline">View Student</a>
+                    </div>
+                    {% else %}
+                    <p class="empty-note">
+                        No student results found for this search.
+                    </p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="search-card">
+            <div class="card-head">
+                <h3 class="card-title">Staff Results</h3>
+                <p class="card-subtitle">
+                    Matching staff records within your allowed access scope.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="result-list">
+                    {% for s in staffs %}
+                    <div class="result-item">
+                        <div style="flex:1;">
+                            <strong>{{ s.full_name }}</strong>
+                            <span>
+                                Username: {{ s.username }}<br>
+                                Role: {{ s.role|upper }}<br>
+                                Staff Code: {{ s.staff_code or '-' }}
+                            </span>
+                            <span class="pill">{{ s.role|upper }}</span>
+                            
+                            <!-- Staff Attendance Details (Admin/HOD only) -->
+                            {% if session.get('role') in ['admin', 'hod'] and staff_attendance.get(s.id) %}
+                            <div style="margin-top:12px; padding:12px; background:#f0f9ff; border-radius:12px; border:1px solid #bae6fd;">
+                                <strong style="color:#0369a1; font-size:13px;">📊 Staff Attendance (Date Range)</strong>
+                                <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap;">
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#16a34a;">{{ staff_attendance[s.id].present }}</span>
+                                        <span style="font-size:11px; color:#64748b;">Present</span>
+                                    </div>
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#ef4444;">{{ staff_attendance[s.id].total - staff_attendance[s.id].present }}</span>
+                                        <span style="font-size:11px; color:#64748b;">Absent</span>
+                                    </div>
+                                    <div style="background:#fff; padding:8px 12px; border-radius:8px; text-align:center;">
+                                        <span style="display:block; font-size:18px; font-weight:800; color:#2563eb;">{{ staff_attendance[s.id].percentage }}%</span>
+                                        <span style="font-size:11px; color:#64748b;">Attendance</span>
+                                    </div>
+                                </div>
+                                {% if staff_attendance[s.id].records %}
+                                <div style="margin-top:8px; font-size:12px; color:#64748b;">
+                                    <strong>Recent:</strong> 
+                                    {% for rec in staff_attendance[s.id].records %}
+                                    <span style="margin-right:8px;">{{ rec.attendance_date.strftime('%d-%m') }}:{{ rec.status|upper }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <span class="btn-outline" style="cursor:default;">Staff Match</span>
+                    </div>
+                    {% else %}
+                    <p class="empty-note">
+                        No staff results found for this search.
+                    </p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

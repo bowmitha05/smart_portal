@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .student-wrapper{
+        width:min(1300px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .student-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .student-hero h2{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .student-hero p{
+        margin:10px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+    }
+
+    .student-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .detail-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .detail-item{
+        display:flex;
+        justify-content:space-between;
+        gap:16px;
+        padding:14px 16px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        flex-wrap:wrap;
+    }
+
+    .detail-item strong{
+        color:#0f172a;
+    }
+
+    .detail-item span{
+        color:#475569;
+        font-weight:600;
+    }
+
+    .risk-pill{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:7px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:800;
+    }
+
+    .risk-low{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .risk-medium{
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .risk-high{
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    @media (max-width: 768px){
+        .student-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .student-hero{
+            padding:22px 18px;
+        }
+
+        .student-hero h2{
+            font-size:25px;
+        }
+    }
+</style>
+
+<div class="student-wrapper">
+
+    <section class="student-hero">
+        <h2>Predictive Analysis</h2>
+        <p>
+            Rule-based student performance prediction using attendance, marks and GPA.
+        </p>
+    </section>
+
+    <section class="student-grid">
+
+        <div class="student-card">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Predictive Analysis</h3>
+                <p class="card-subtitle">
+                    Rule-based student performance prediction using attendance, marks and GPA.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <strong>Attendance %</strong>
+                        <span>{{ prediction.attendance_pct }}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Average Internal</strong>
+                        <span>{{ prediction.avg_internal }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Latest GPA</strong>
+                        <span>{{ prediction.latest_gpa }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Predicted GPA</strong>
+                        <span>{{ prediction.predicted_gpa }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Performance</strong>
+                        <span>{{ prediction.performance }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Risk Category</strong>
+                        <span>
+                            {% if prediction.risk == 'Low' %}
+                                <span class="risk-pill risk-low">Low Risk</span>
+                            {% elif prediction.risk == 'Medium' %}
+                                <span class="risk-pill risk-medium">Medium Risk</span>
+                            {% else %}
+                                <span class="risk-pill risk-high">High Risk</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

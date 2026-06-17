@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Role - VV College of Engineering{% endblock %}
+
+{% block content %}
+{% raw %}
+<style>
+    :root{ --primary:#2563eb; --accent:#7c3aed; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:#ffffff; --shadow:0 18px 45px rgba(15, 23, 42, 0.10); }
+    *{ box-sizing:border-box; }
+    .admin-card{ background:var(--card); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:28px; }
+    .card-head{ padding:22px 24px 14px; border-bottom:1px solid #eef2f7; background:linear-gradient(180deg, #ffffff, #fbfdff); }
+    .card-step{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:12px; background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; font-weight:700; font-size:15px; margin-bottom:12px; box-shadow:0 10px 20px rgba(37,99,235,0.18); }
+    .card-title{ margin:0; font-size:22px; color:var(--text); font-weight:800; }
+    .card-subtitle{ margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .card-body{ padding:24px; background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%); }
+    .grid-form{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+    .grid-form .full-span{ grid-column:1 / -1; }
+    .input-wrap{ display:flex; flex-direction:column; gap:8px; }
+    .input-wrap label{ font-size:13px; font-weight:700; color:#334155; }
+    .grid-form input, .grid-form select{ width:100%; border:1px solid #dbe4ee; background:#f8fafc; color:#0f172a; border-radius:14px; padding:13px 14px; font-size:14px; outline:none; transition:all 0.2s ease; }
+    .grid-form input:focus, .grid-form select:focus{ border-color:#93c5fd; background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,0.10); }
+    .btn-purple{ border:none; padding:13px 18px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; transition:0.25s ease; color:#fff; background:linear-gradient(135deg, var(--accent), #6d28d9); text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-purple:hover{ transform:translateY(-2px); filter:brightness(1.03); }
+    .btn-back{ display:inline-flex; align-items:center; gap:8px; color:var(--primary); text-decoration:none; font-weight:600; margin-bottom:20px; }
+    .btn-back:hover{ text-decoration:underline; }
+    .user-info{ background:linear-gradient(135deg, #eff6ff, #e0ecff); padding:16px 20px; border-radius:14px; margin-bottom:24px; }
+    .user-info strong{ color:#1e3a8a; }
+    @media (max-width: 768px){ .grid-form{ grid-template-columns:1fr; } }
+</style>
+{% endraw %}
+
+<a href="{{ url_for('assign_role_page') }}" class="btn-back">← Back to Role Assignment</a>
+
+<div class="admin-card">
+    <div class="card-head">
+        <div class="card-step">✎</div>
+        <h3 class="card-title">Edit {{ user.role|upper }} Assignment</h3>
+        <p class="card-subtitle">Update role assignment for {{ user.full_name }}</p>
+    </div>
+    <div class="card-body">
+        <div class="user-info">
+            <strong>Staff:</strong> {{ user.full_name }} ({{ user.username }})<br>
+            <strong>Current Role:</strong> {{ user.role|upper }}
+        </div>
+        
+        <form class="grid-form" method="POST">
+            <div class="input-wrap">
+                <label>Department</label>
+                <select name="department_id" required>
+                    <option value="">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if user.department_id == dept.id %}selected{% endif %}>
+                        {{ dept.code }} - {{ dept.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            {% if user.role == "advisor" %}
+            <div class="input-wrap">
+                <label>Year</label>
+                <select name="year" required>
+                    <option value="">Select Year</option>
+                    <option value="1" {% if user.year == 1 %}selected{% endif %}>1st Year</option>
+                    <option value="2" {% if user.year == 2 %}selected{% endif %}>2nd Year</option>
+                    <option value="3" {% if user.year == 3 %}selected{% endif %}>3rd Year</option>
+                    <option value="4" {% if user.year == 4 %}selected{% endif %}>4th Year</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label>Section</label>
+                <select name="section" required>
+                    <option value="">Select Section</option>
+                    <option value="A" {% if user.section == 'A' %}selected{% endif %}>A</option>
+                    <option value="B" {% if user.section == 'B' %}selected{% endif %}>B</option>
+                </select>
+            </div>
+            {% endif %}
+            
+            <div class="full-span">
+                <button type="submit" class="btn-purple">Update Assignment</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

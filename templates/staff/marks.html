@@ -1,0 +1,156 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Enter Marks</h1>
+        <p class="page-subtitle">Record student marks for your assigned subjects</p>
+    </div>
+</div>
+
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📝 Mark Entry</h3>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('staff_marks') }}" class="form-grid" style="margin-bottom:24px;">
+            <div class="form-group">
+                <label>Subject</label>
+                <select name="subject_id" required onchange="this.form.submit()">
+                    <option value="">Select Subject</option>
+                    {% for sa in assigned_subjects %}
+                    <option value="{{ sa.subject_id }}" {% if selected_subject_id == sa.subject_id|string %}selected{% endif %}>
+                        {{ sa.subject.name }} - {{ sa.subject.section }} ({{ sa.subject.year }} Year)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Semester</label>
+                <select name="semester" onchange="this.form.submit()">
+                    <option value="1" {% if selected_semester == '1' %}selected{% endif %}>Semester 1</option>
+                    <option value="2" {% if selected_semester == '2' %}selected{% endif %}>Semester 2</option>
+                    <option value="3" {% if selected_semester == '3' %}selected{% endif %}>Semester 3</option>
+                    <option value="4" {% if selected_semester == '4' %}selected{% endif %}>Semester 4</option>
+                    <option value="5" {% if selected_semester == '5' %}selected{% endif %}>Semester 5</option>
+                    <option value="6" {% if selected_semester == '6' %}selected{% endif %}>Semester 6</option>
+                    <option value="7" {% if selected_semester == '7' %}selected{% endif %}>Semester 7</option>
+                    <option value="8" {% if selected_semester == '8' %}selected{% endif %}>Semester 8</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Exam Type</label>
+                <select name="exam_type" required>
+                    <option value="internal1">Internal Exam 1</option>
+                    <option value="internal2">Internal Exam 2</option>
+                    <option value="model">Model Exam</option>
+                    <option value="semester">Semester Final</option>
+                </select>
+            </div>
+        </form>
+
+        {% if selected_subject_id and students %}
+        <form method="POST" action="{{ url_for('staff_save_marks') }}">
+            <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+            <input type="hidden" name="semester" value="{{ selected_semester }}">
+            <input type="hidden" name="exam_type" value="{{ exam_type }}">
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h4 style="margin:0;">Students ({{ students|length }})</h4>
+                <span style="color:var(--muted);font-size:13px;">Max marks: 100</span>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Register No</th>
+                        <th>Student Name</th>
+                        <th>Section</th>
+                        <th>Current Marks</th>
+                        <th>Enter Marks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.reg_no or '-' }}</td>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td>{{ student.section or '-' }}</td>
+                        <td>
+                            {% if existing_marks[student.id] %}
+                            <span style="font-weight:600;color:var(--primary);">{{ existing_marks[student.id] }}</span>
+                            {% else %}
+                            <span style="color:var(--muted);">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   name="marks_{{ student.id }}" 
+                                   min="0" 
+                                   max="100" 
+                                   value="{{ existing_marks[student.id] or '' }}"
+                                   placeholder="0-100"
+                                   style="width:100px;padding:8px;border:1px solid var(--line);border-radius:8px;">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top:20px;text-align:right;">
+                <button type="submit" class="btn btn-success">💾 Save Marks</button>
+            </div>
+        </form>
+        {% elif selected_subject_id %}
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <p>No students found for this subject</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Previously Entered Marks -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📊 Previously Entered Marks</h3>
+    </div>
+    <div class="card-body">
+        {% if all_marks %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Semester</th>
+                    <th>Exam Type</th>
+                    <th>Students Count</th>
+                    <th>Average</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mark in all_marks %}
+                <tr>
+                    <td><strong>{{ mark.subject_name }}</strong></td>
+                    <td>Semester {{ mark.semester }}</td>
+                    <td>{{ mark.exam_type|title }}</td>
+                    <td>{{ mark.count }}</td>
+                    <td>{{ mark.avg }}</td>
+                    <td>
+                        <a href="{{ url_for('staff_marks') }}?subject_id={{ mark.subject_id }}&semester={{ mark.semester }}&exam_type={{ mark.exam_type }}" class="btn btn-outline" style="padding:6px 10px;font-size:12px;">
+                            View/Edit
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <p>No marks entered yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

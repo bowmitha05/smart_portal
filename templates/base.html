@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VV College of Engineering</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        html{
+            scroll-behavior:smooth;
+        }
+
+        body{
+            margin:0;
+            background:#f8fafc;
+        }
+
+        /* Hide menu toggle button on all pages */
+        .menu-btn {
+            display: none !important;
+        }
+
+        .app-shell{
+            display:flex;
+            min-height:100vh;
+        }
+
+        /* Sidebar/main alignment fix */
+        @media (min-width: 900px) {
+            .app-shell {
+                margin-left: 300px; /* match .sidebar width */
+            }
+            .sidebar {
+                transform: translateX(0) !important;
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+            }
+        }
+        @media (max-width: 899px) {
+            .app-shell {
+                margin-left: 0;
+            }
+        }
+
+        .sidebar{
+            width:300px;
+            background:linear-gradient(180deg,#0f172a,#111827);
+            color:#fff;
+            padding:22px 18px;
+            position:fixed;
+            top:0;
+            left:0;
+            bottom:0;
+            transform:translateX(-100%);
+            transition:0.28s ease;
+            z-index:1200;
+            overflow-y:auto;
+            box-shadow:0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        .sidebar.open{
+            transform:translateX(0);
+        }
+
+        .sidebar h3{
+            margin:0 0 6px;
+            font-size:22px;
+        }
+
+        .sidebar p{
+            margin:0 0 18px;
+            color:#cbd5e1;
+            font-size:13px;
+        }
+
+        .sidebar-group{
+            margin-bottom:18px;
+        }
+
+        .sidebar-group-title{
+            margin:14px 0 10px;
+            padding:0 6px;
+            color:#94a3b8;
+            font-size:12px;
+            font-weight:800;
+            text-transform:uppercase;
+            letter-spacing:0.8px;
+        }
+
+        .sidebar a{
+            display:block;
+            text-decoration:none;
+            color:#e2e8f0;
+            padding:12px 14px;
+            border-radius:12px;
+            margin-bottom:8px;
+            background:rgba(255,255,255,0.04);
+            transition:0.2s ease;
+            font-weight:600;
+            line-height:1.35;
+        }
+
+        .sidebar a:hover{
+            background:rgba(255,255,255,0.12);
+        }
+
+        .sidebar .logout-link{
+            background:rgba(239,68,68,0.18);
+        }
+
+        .sidebar .feature-link{
+            font-size:13px;
+            padding:10px 12px;
+            margin-bottom:6px;
+            background:rgba(255,255,255,0.03);
+            color:#dbeafe;
+        }
+
+        .overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(15,23,42,0.45);
+            z-index:1100;
+            display:none;
+        }
+
+        .overlay.show{
+            display:block;
+        }
+
+        .topbar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            padding:16px 22px;
+            background:#ffffff;
+            border-bottom:1px solid #e2e8f0;
+            position:sticky;
+            top:0;
+            z-index:1000;
+        }
+
+        .topbar-left{
+            display:flex;
+            align-items:center;
+            gap:14px;
+        }
+
+        .menu-btn{
+            border:none;
+            background:#eff6ff;
+            color:#1d4ed8;
+            width:44px;
+            height:44px;
+            border-radius:12px;
+            font-size:22px;
+            cursor:pointer;
+            font-weight:700;
+        }
+
+        .brand-wrap{
+            display:flex;
+            align-items:center;
+            gap:12px;
+        }
+
+        .brand-logo{
+            width:46px;
+            height:46px;
+            border-radius:14px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:linear-gradient(135deg,#2563eb,#7c3aed);
+            color:#fff;
+            font-weight:800;
+            font-size:20px;
+        }
+
+        .brand-title{
+            margin:0;
+            font-size:20px;
+            color:#0f172a;
+        }
+
+        .brand-sub{
+            margin:2px 0 0;
+            color:#64748b;
+            font-size:12px;
+        }
+
+        .topbar-right{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+        }
+
+        .search-form{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex-wrap:nowrap;
+        }
+
+        .search-input{
+            border:1px solid #dbe4ee;
+            background:#f8fafc;
+            border-radius:12px;
+            padding:10px 12px;
+            outline:none;
+            width:220px;
+            font-size:14px;
+        }
+
+        .voice-btn{
+            border:none;
+            background:#eef2ff;
+            color:#4338ca;
+            border-radius:10px;
+            padding:10px 12px;
+            cursor:pointer;
+            font-size:16px;
+            font-weight:700;
+        }
+
+        .search-btn{
+            border:none;
+            background:#2563eb;
+            color:#fff;
+            border-radius:10px;
+            padding:10px 14px;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        .nav-chip{
+            text-decoration:none;
+            color:#0f172a;
+            background:#f8fafc;
+            border:1px solid #e2e8f0;
+            padding:10px 14px;
+            border-radius:12px;
+            font-weight:700;
+            position:relative;
+        }
+
+        .notif-count{
+            position:absolute;
+            top:-7px;
+            right:-7px;
+            background:#ef4444;
+            color:#fff;
+            font-size:11px;
+            min-width:18px;
+            height:18px;
+            border-radius:999px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:0 5px;
+            font-weight:800;
+        }
+
+        .user-chip{
+            background:#eef2ff;
+            color:#4338ca;
+            padding:10px 14px;
+            border-radius:12px;
+            font-weight:700;
+            font-size:13px;
+        }
+
+        .main-container{
+            width:100%;
+            padding:18px 20px 30px;
+        }
+
+        .flash-msg{
+            background:#dcfce7;
+            color:#166534;
+            border:1px solid #bbf7d0;
+            padding:12px 14px;
+            border-radius:12px;
+            margin-bottom:12px;
+            font-weight:600;
+        }
+
+        .chatbot-float{
+            position:fixed;
+            right:20px;
+            bottom:20px;
+            z-index:1300;
+        }
+
+        .chatbot-toggle{
+            width:56px;
+            height:56px;
+            border:none;
+            border-radius:50%;
+            background:linear-gradient(135deg,#2563eb,#7c3aed);
+            color:#fff;
+            font-size:24px;
+            cursor:pointer;
+            box-shadow:0 14px 30px rgba(37,99,235,0.25);
+        }
+
+        .chatbot-popup{
+            width:340px;
+            background:#fff;
+            border-radius:18px;
+            box-shadow:0 24px 50px rgba(15,23,42,0.18);
+            overflow:hidden;
+            margin-bottom:12px;
+        }
+
+        .hidden{
+            display:none;
+        }
+
+        .chatbot-header{
+            background:linear-gradient(135deg,#0f172a,#1e293b);
+            color:#fff;
+            padding:14px 16px;
+            display:flex;
+            justify-content:space-between;
+            gap:12px;
+            align-items:flex-start;
+        }
+
+        .chatbot-header h3{
+            margin:0;
+            font-size:16px;
+        }
+
+        .chatbot-header p{
+            margin:4px 0 0;
+            font-size:12px;
+            color:#cbd5e1;
+        }
+
+        .chatbot-close{
+            border:none;
+            background:transparent;
+            color:#fff;
+            font-size:22px;
+            cursor:pointer;
+        }
+
+        .chat-box{
+            max-height:300px;
+            overflow-y:auto;
+            padding:14px;
+            background:#f8fafc;
+        }
+
+        .msg{
+            padding:10px 12px;
+            border-radius:12px;
+            margin-bottom:10px;
+            line-height:1.6;
+            font-size:14px;
+        }
+
+        .msg.bot{
+            background:#e0ecff;
+            color:#1e3a8a;
+        }
+
+        .msg.user{
+            background:#dcfce7;
+            color:#166534;
+        }
+
+        .chat-input-wrap{
+            display:flex;
+            gap:8px;
+            padding:12px;
+            border-top:1px solid #e2e8f0;
+        }
+
+        .chat-input-wrap input{
+            flex:1;
+            border:1px solid #dbe4ee;
+            background:#f8fafc;
+            border-radius:12px;
+            padding:11px 12px;
+            outline:none;
+        }
+
+        .chat-input-wrap button{
+            border:none;
+            border-radius:12px;
+            background:#2563eb;
+            color:#fff;
+            padding:0 14px;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        @media (max-width: 1100px){
+            .topbar{
+                align-items:flex-start;
+                flex-direction:column;
+            }
+
+            .topbar-right{
+                width:100%;
+                justify-content:flex-start;
+            }
+
+            .search-input{
+                width:180px;
+            }
+        }
+
+        @media (max-width: 900px){
+            .brand-title{
+                font-size:16px;
+            }
+
+            .topbar-right{
+                gap:8px;
+            }
+
+            .nav-chip, .user-chip{
+                font-size:12px;
+                padding:8px 10px;
+            }
+
+            .search-form{
+                width:100%;
+            }
+
+            .search-input{
+                width:100%;
+                min-width:140px;
+            }
+        }
+
+        @media (max-width: 640px){
+            .topbar-left{
+                width:100%;
+            }
+
+            .brand-wrap{
+                min-width:0;
+            }
+
+            .brand-title{
+                font-size:14px;
+            }
+
+            .brand-sub{
+                font-size:11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebarMenu">
+        <h3>VV Portal</h3>
+        <p>Quick navigation</p>
+
+        {% if session.get('role') not in ['admin', 'staff', 'student'] %}
+        <div class="sidebar-group">
+            <div class="sidebar-group-title">General</div>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('departments') }}">Departments</a>
+            <a href="{{ url_for('admission') }}">Admissions</a>
+        </div>
+        {% endif %}
+
+        {% if session.get('role') == 'admin' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Admin Main</div>
+                <a href="{{ url_for('admin') }}">Admin Dashboard</a>
+                <a href="{{ url_for('search_page') }}">Search</a>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Admin Features</div>
+                <a class="feature-link" href="{{ url_for('update_department_page') }}">1. Update Department Details</a>
+                <a class="feature-link" href="{{ url_for('staff_login_page') }}">2. Create Staff Login</a>
+                <a class="feature-link" href="{{ url_for('student_login_page') }}">3. Create Student Login</a>
+                <a class="feature-link" href="{{ url_for('parent_login_page') }}">4. Create Parent Login</a>
+                <a class="feature-link" href="{{ url_for('assign_role_page') }}">5. Assign HOD / Batch Advisor Role</a>
+                <a class="feature-link" href="{{ url_for('subjects_page') }}">6. Create Subject</a>
+                <a class="feature-link" href="{{ url_for('assign_subject_page') }}">7. Assign Subject to Staff</a>
+                <a class="feature-link" href="{{ url_for('weekly_classes_page') }}">8. Assign Weekly Classes</a>
+                <a class="feature-link" href="{{ url_for('timetable_generate_page') }}">9. Generate Timetable Automatically</a>
+                <a class="feature-link" href="{{ url_for('exams_page') }}">10. Schedule Exams</a>
+                <a class="feature-link" href="{{ url_for('marks_page') }}">11. Enter Student Marks</a>
+                <a class="feature-link" href="{{ url_for('assignments_page') }}">12. Create Assignment Notification</a>
+                <a class="feature-link" href="{{ url_for('admissions_page') }}">13. Admission Process Setup</a>
+                <a class="feature-link" href="{{ url_for('search_page') }}">14. Role-Based Search</a>
+                <a class="feature-link" href="{{ url_for('exam_monitor_page') }}">15. Scheduled Exam Monitoring</a>
+                <a class="feature-link" href="{{ url_for('timetable_monitor_page') }}">16. Timetable Monitoring</a>
+                <a class="feature-link" href="{{ url_for('hostel_page') }}">17. Hostel Management</a>
+                <a class="feature-link" href="{{ url_for('hostel_allocation_page') }}">18. Hostel Allocations</a>
+            </div>
+
+        {% elif session.get('role') == 'staff' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Staff</div>
+                <a href="{{ url_for('staff') }}">Staff Dashboard</a>
+                <a href="{{ url_for('search') }}?q=">Search</a>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Student Academic</div>
+                <a href="{{ url_for('student') }}">Student Dashboard</a>
+                <a href="{{ url_for('student_marks') }}">Student Marks</a>
+                <a href="{{ url_for('student_attendance') }}">Student Attendance</a>
+                <a href="{{ url_for('student_timetable') }}">Student Timetable</a>
+            </div>
+
+        {% elif session.get('role') == 'student' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Student</div>
+                <a href="{{ url_for('student') }}">Dashboard Overview</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Academic</div>
+                <a href="{{ url_for('student_details') }}">1. Student Details</a>
+                <a href="{{ url_for('student_predictive') }}">2. Predictive Analysis</a>
+                <a href="{{ url_for('student_gpa') }}">3. Semester GPA</a>
+                <a href="{{ url_for('student_summary') }}">4. Academic Summary</a>
+                <a href="{{ url_for('student_marks') }}">5. Marks Details</a>
+                <a href="{{ url_for('student_attendance') }}">6. Attendance</a>
+                <a href="{{ url_for('student_timetable') }}">7. Timetable</a>
+                <a href="{{ url_for('student_materials') }}">8. Study Materials</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Info</div>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+
+        {% elif session.get('role') == 'hod' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">HOD</div>
+                <a href="{{ url_for('hod_dashboard') }}">HOD Dashboard</a>
+                <a href="{{ url_for('search') }}?q=">Search</a>
+                <a href="{{ url_for('attendance_report') }}">Staff Attendance Report</a>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">My Teaching</div>
+                <a href="{{ url_for('staff_dashboard') }}">Teaching Dashboard</a>
+                <a href="{{ url_for('staff_subjects') }}">My Subjects</a>
+                <a href="{{ url_for('staff_timetable') }}">My Timetable</a>
+                <a href="{{ url_for('staff_attendance', active_tab='view') }}">View Attendance</a>
+            </div>
+
+        {% elif session.get('role') == 'advisor' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Advisor</div>
+                <a href="{{ url_for('advisor_dashboard') }}">Advisor Dashboard</a>
+                <a href="{{ url_for('search') }}?q=">Search</a>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">My Teaching</div>
+                <a href="{{ url_for('staff_dashboard') }}">Teaching Dashboard</a>
+                <a href="{{ url_for('staff_subjects') }}">My Subjects</a>
+                <a href="{{ url_for('staff_timetable') }}">My Timetable</a>
+                <a href="{{ url_for('staff_attendance') }}">Take Attendance</a>
+                <a href="{{ url_for('staff_marks') }}">Enter Marks</a>
+                <a href="{{ url_for('staff_attendance', active_tab='view') }}">View Attendance</a>
+            </div>
+
+        {% elif session.get('role') == 'parent' %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Parent</div>
+                <a href="{{ url_for('parent_dashboard') }}">Parent Dashboard</a>
+                <a href="{{ url_for('notifications_page') }}">Notifications</a>
+            </div>
+        {% endif %}
+
+        {% if session.get('user') %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Account</div>
+                <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+            </div>
+        {% else %}
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Access</div>
+                <a href="{{ url_for('login') }}">Portal Login</a>
+            </div>
+        {% endif %}
+    </aside>
+
+    <div class="app-shell">
+        <div style="width:100%;">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-btn" onclick="openSidebar()" aria-label="Open menu">☰</button>
+                    <div class="brand-wrap">
+                        <div class="brand-logo" style="padding:0; background:none;">
+                            <img src="{{ url_for('static', filename='uploads/vv.jpg') }}" alt="College Logo" style="width:46px; height:46px; border-radius:14px; object-fit:cover; display:block;">
+                        </div>
+                        <div>
+                            <h1 class="brand-title">VV College of Engineering</h1>
+                            <p class="brand-sub">Empowering Innovation, Excellence and Careers</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    {% if session.get('user') and session.get('role') in ['admin', 'staff', 'hod', 'advisor'] %}
+                    <form method="GET" action="{{ url_for('search') }}" class="search-form">
+                        <input
+                            type="text"
+                            name="q"
+                            id="searchInput"
+                            class="search-input"
+                            placeholder="Search by name..."
+                            required
+                        >
+                        <button type="button" class="voice-btn" onclick="startVoiceSearch()">🎤</button>
+                        <button type="submit" class="search-btn">Search</button>
+                    </form>
+                    {% endif %}
+
+                    {% if session.get('user') %}
+                        <a class="nav-chip" href="{{ url_for('notifications_page') }}">
+                            Notifications
+                            {% if unread_count and unread_count > 0 %}
+                                <span class="notif-count">{{ unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        <span class="user-chip">{{ session.get('name') }} • {{ session.get('role')|upper }}</span>
+                    {% else %}
+                        <a class="nav-chip" href="{{ url_for('login') }}">Portal Login</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main class="main-container">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="flash-msg">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <div class="chatbot-float">
+        <button id="chatbot-toggle" class="chatbot-toggle">💬</button>
+
+        <div id="chatbot-popup" class="chatbot-popup hidden">
+            <div class="chatbot-header">
+                <div>
+                    <h3>VV Assistant</h3>
+                    <p>Ask about departments, fees, placements, timetable</p>
+                </div>
+                <button id="chatbot-close" class="chatbot-close">×</button>
+            </div>
+
+            <div id="chat-box" class="chat-box">
+                <div class="msg bot">
+                    Hi! I am VV Assistant. Ask like:<br>
+                    “I want to join CSE”<br>
+                    “CSE fees”<br>
+                    “CSE A section 3rd period staff”
+                </div>
+            </div>
+
+            <div class="chat-input-wrap">
+                <input type="text" id="user-input" placeholder="Type your message..." />
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openSidebar(){
+            document.getElementById("sidebarMenu").classList.add("open");
+            document.getElementById("sidebarOverlay").classList.add("show");
+        }
+
+        function closeSidebar(){
+            document.getElementById("sidebarMenu").classList.remove("open");
+            document.getElementById("sidebarOverlay").classList.remove("show");
+        }
+
+        function startVoiceSearch(){
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition){
+                alert("Voice search is not supported in this browser.");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = "en-IN";
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.start();
+
+            recognition.onresult = function(event){
+                const transcript = event.results[0][0].transcript;
+                const input = document.getElementById("searchInput");
+                if (input){
+                    input.value = transcript;
+                }
+            };
+
+            recognition.onerror = function(){
+                alert("Voice search failed. Please try again.");
+            };
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

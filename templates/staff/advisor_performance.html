@@ -1,0 +1,59 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Class Performance</h1>
+        <p class="page-subtitle">Academic performance of your students</p>
+    </div>
+</div>
+
+<div class="staff-card">
+    <div class="card-body">
+        {% if student_data %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Register No</th>
+                    <th>Name</th>
+                    <th>CGPA</th>
+                    <th>Credits</th>
+                    <th>Attendance</th>
+                    <th>Risk Level</th>
+                    <th>Prediction</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in student_data %}
+                <tr>
+                    <td><strong>{{ data.student.reg_no }}</strong></td>
+                    <td>{{ data.student.full_name }}</td>
+                    <td><strong>{{ data.cgpa }}</strong></td>
+                    <td>{{ data.credits }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="progress-bar" style="width:60px;">
+                                <div class="progress-fill" style="width: {{ data.attendance }}%;"></div>
+                            </div>
+                            <span>{{ data.attendance }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-pill {% if data.prediction.risk == 'Low' %}status-present{% elif data.prediction.risk == 'Medium' %}status-late{% else %}status-absent{% endif %}">
+                            {{ data.prediction.risk }}
+                        </span>
+                    </td>
+                    <td>{{ data.prediction.predicted_gpa }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <p>No student data available</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

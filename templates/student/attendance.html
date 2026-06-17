@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .student-wrapper{
+        width:min(1300px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .student-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .student-hero h2{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .student-hero p{
+        margin:10px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+    }
+
+    .overview-grid{
+        display:grid;
+        grid-template-columns:repeat(4, minmax(200px, 1fr));
+        gap:18px;
+        margin-bottom:24px;
+    }
+
+    .overview-card{
+        background:linear-gradient(180deg, #ffffff, #f8fbff);
+        border:1px solid #e5edf7;
+        border-radius:22px;
+        padding:22px;
+        box-shadow:var(--shadow);
+        position:relative;
+        overflow:hidden;
+    }
+
+    .overview-card::before{
+        content:"";
+        position:absolute;
+        top:0;
+        left:0;
+        width:100%;
+        height:5px;
+        background:linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .overview-label{
+        color:var(--muted);
+        font-size:14px;
+        margin-bottom:10px;
+        display:block;
+    }
+
+    .overview-value{
+        font-size:30px;
+        font-weight:800;
+        color:var(--text);
+        line-height:1;
+    }
+
+    .overview-hint{
+        margin-top:10px;
+        color:#475569;
+        font-size:13px;
+    }
+
+    .student-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .table-shell{
+        overflow:auto;
+        border:1px solid #e7edf5;
+        border-radius:18px;
+        background:#fff;
+    }
+
+    .modern-table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:600px;
+    }
+
+    .modern-table thead th{
+        background:linear-gradient(180deg, #eff6ff, #e0ecff);
+        color:#1e3a8a;
+        text-align:left;
+        font-size:13px;
+        padding:15px 16px;
+        font-weight:800;
+        border-bottom:1px solid #dbe7fb;
+    }
+
+    .modern-table tbody td{
+        padding:15px 16px;
+        border-bottom:1px solid #edf2f7;
+        font-size:14px;
+        color:#334155;
+        vertical-align:middle;
+    }
+
+    .modern-table tbody tr:nth-child(even){
+        background:#fcfdff;
+    }
+
+    .modern-table tbody tr:hover{
+        background:#f8fbff;
+    }
+
+    .empty-note{
+        margin-top:15px;
+        color:#64748b;
+        font-size:14px;
+    }
+
+    @media (max-width: 1100px){
+        .overview-grid{
+            grid-template-columns:repeat(2, minmax(200px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px){
+        .student-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .student-hero{
+            padding:22px 18px;
+        }
+
+        .student-hero h2{
+            font-size:25px;
+        }
+
+        .overview-grid{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="student-wrapper">
+
+    <section class="student-hero">
+        <h2>Attendance</h2>
+        <p>
+            View your attendance records by subject and date.
+        </p>
+    </section>
+
+    <section class="overview-grid">
+        <div class="overview-card">
+            <span class="overview-label">Overall Attendance</span>
+            <div class="overview-value">{{ attendance_pct }}%</div>
+            <div class="overview-hint">Calculated from all attendance records.</div>
+        </div>
+    </section>
+
+    <section class="student-grid">
+
+        <div class="student-card">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Attendance Records</h3>
+                <p class="card-subtitle">
+                    Subject-wise attendance breakdown.
+                </p>
+            </div>
+
+            <div class="card-body">
+                {% if attendance_records %}
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Period</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance_records %}
+                            <tr>
+                                <td>{{ record.subject_name }}</td>
+                                <td>{{ record.attendance_date.strftime('%d-%m-%Y') if record.attendance_date else '-' }}</td>
+                                <td>{{ record.period }}</td>
+                                <td>{{ record.status }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="empty-note">No attendance records available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

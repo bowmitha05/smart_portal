@@ -1,0 +1,98 @@
+{% raw %}
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --card-soft:#f8fafc;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+        --radius:20px;
+    }
+    *{ box-sizing:border-box; }
+    .admin-card{ background:var(--card); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); overflow:hidden; scroll-margin-top: 90px; }
+    .admin-card.full{ grid-column:1 / -1; }
+    .card-head{ padding:22px 24px 14px; border-bottom:1px solid #eef2f7; background:linear-gradient(180deg, #ffffff, #fbfdff); }
+    .card-step{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:12px; background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; font-weight:700; font-size:15px; margin-bottom:12px; box-shadow:0 10px 20px rgba(37,99,235,0.18); }
+    .card-title{ margin:0; font-size:22px; color:var(--text); font-weight:800; }
+    .card-subtitle{ margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .card-body{ padding:24px; background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%); }
+    .dept-stack{ display:grid; gap:18px; }
+    .dept-block{ padding:20px; border:1px solid #e7edf5; border-radius:20px; background:linear-gradient(180deg, #f8fbff, #ffffff); }
+    .dept-heading{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .dept-name{ margin:0; color:var(--text); font-size:18px; font-weight:800; }
+    .dept-badge{ font-size:12px; font-weight:700; padding:7px 12px; border-radius:999px; background:#e0e7ff; color:#3730a3; }
+    .grid-form{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+    .grid-form .full-span{ grid-column:1 / -1; }
+    .input-wrap{ display:flex; flex-direction:column; gap:8px; }
+    .input-wrap label{ font-size:13px; font-weight:700; color:#334155; }
+    .grid-form input, .grid-form select, .grid-form textarea{ width:100%; border:1px solid #dbe4ee; background:#f8fafc; color:#0f172a; border-radius:14px; padding:13px 14px; font-size:14px; outline:none; transition:all 0.2s ease; }
+    .grid-form textarea{ resize:vertical; min-height:100px; }
+    .grid-form input:focus, .grid-form select:focus, .grid-form textarea:focus{ border-color:#93c5fd; background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,0.10); }
+    .btn-primary, .btn-purple, .btn-green, .btn-orange, .btn-danger, .btn-outline{ border:none; padding:13px 18px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; transition:0.25s ease; }
+    .btn-primary{ color:#fff; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow:0 14px 24px rgba(37,99,235,0.18); }
+    .btn-purple{ color:#fff; background:linear-gradient(135deg, var(--accent), #6d28d9); box-shadow:0 14px 24px rgba(124,58,237,0.18); }
+    .btn-green{ color:#fff; background:linear-gradient(135deg, #16a34a, #15803d); box-shadow:0 14px 24px rgba(22,163,74,0.18); }
+    .btn-orange{ color:#fff; background:linear-gradient(135deg, #f59e0b, #d97706); box-shadow:0 14px 24px rgba(245,158,11,0.18); }
+    .btn-danger{ color:#fff; background:linear-gradient(135deg, #ef4444, #dc2626); box-shadow:0 14px 24px rgba(239,68,68,0.18); }
+    .btn-outline{ color:#1d4ed8; background:#fff; border:1px solid #cfe0ff; }
+    .btn-primary:hover, .btn-purple:hover, .btn-green:hover, .btn-orange:hover, .btn-danger:hover, .btn-outline:hover{ transform:translateY(-2px); filter:brightness(1.03); }
+    @media (max-width: 768px){ .grid-form{ grid-template-columns:1fr; } .card-head, .card-body{ padding:18px; } }
+</style>
+{% endraw %}
+
+<div class="admin-card full" id="feature-1">
+    <div class="card-head">
+        <div class="card-step">1</div>
+        <h3 class="card-title">Update Department Details</h3>
+        <p class="card-subtitle">
+            Edit core academic information for each department such as fees,
+            duration, intake strength, placements and overview description.
+        </p>
+    </div>
+    <div class="card-body">
+        <div class="dept-stack">
+            {% for dept in departments %}
+            <div class="dept-block">
+                <div class="dept-heading">
+                    <h4 class="dept-name">{{ dept.code }} - {{ dept.name }}</h4>
+                    <span class="dept-badge">Department Profile</span>
+                </div>
+                <form class="grid-form" method="POST" action="{{ url_for('update_department', dept_id=dept.id) }}">
+                    <div class="input-wrap">
+                        <label>Annual Fees</label>
+                        <input type="number" name="annual_fees" value="{{ dept.annual_fees }}" placeholder="Annual Fees" required>
+                    </div>
+                    <div class="input-wrap">
+                        <label>Years</label>
+                        <input type="number" name="years" value="{{ dept.years }}" placeholder="Years" required>
+                    </div>
+                    <div class="input-wrap">
+                        <label>Total Students</label>
+                        <input type="number" name="total_students" value="{{ dept.total_students }}" placeholder="Total Students" required>
+                    </div>
+                    <div class="input-wrap">
+                        <label>Placements</label>
+                        <input type="number" name="placements" value="{{ dept.placements }}" placeholder="Placements" required>
+                    </div>
+                    <div class="input-wrap full-span">
+                        <label>Description</label>
+                        <input type="text" name="description" value="{{ dept.description }}" placeholder="Description" required>
+                    </div>
+                    <div class="full-span">
+                        <button type="submit" class="btn-primary">Update Department</button>
+                    </div>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

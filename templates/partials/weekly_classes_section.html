@@ -1,0 +1,98 @@
+{% raw %}
+<style>
+    :root{ --primary:#2563eb; --primary-dark:#1d4ed8; --accent:#7c3aed; --text:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:#ffffff; --shadow:0 18px 45px rgba(15, 23, 42, 0.10); }
+    *{ box-sizing:border-box; }
+    .admin-card{ background:var(--card); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:28px; }
+    .card-head{ padding:22px 24px 14px; border-bottom:1px solid #eef2f7; background:linear-gradient(180deg, #ffffff, #fbfdff); }
+    .card-step{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:12px; background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; font-weight:700; font-size:15px; margin-bottom:12px; box-shadow:0 10px 20px rgba(37,99,235,0.18); }
+    .card-title{ margin:0; font-size:22px; color:var(--text); font-weight:800; }
+    .card-subtitle{ margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .card-body{ padding:24px; background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%); }
+    .grid-form{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+    .grid-form .full-span{ grid-column:1 / -1; }
+    .input-wrap{ display:flex; flex-direction:column; gap:8px; }
+    .input-wrap label{ font-size:13px; font-weight:700; color:#334155; }
+    .grid-form input, .grid-form select{ width:100%; border:1px solid #dbe4ee; background:#f8fafc; color:#0f172a; border-radius:14px; padding:13px 14px; font-size:14px; outline:none; transition:all 0.2s ease; }
+    .grid-form input:focus, .grid-form select:focus{ border-color:#93c5fd; background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,0.10); }
+    .btn-primary{ border:none; padding:13px 18px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; transition:0.25s ease; color:#fff; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow:0 14px 24px rgba(37,99,235,0.18); }
+    .btn-primary:hover{ transform:translateY(-2px); filter:brightness(1.03); }
+    @media (max-width: 768px){ .grid-form{ grid-template-columns:1fr; } .card-head, .card-body{ padding:18px; } }
+</style>
+{% endraw %}
+
+<div class="admin-card" id="feature-8">
+    <div class="card-head">
+        <div class="card-step">8</div>
+        <h3 class="card-title">Assign Weekly Classes</h3>
+        <p class="card-subtitle">Schedule a class manually by choosing day, class, period, subject and assigned staff.</p>
+    </div>
+    <div class="card-body">
+        <form class="grid-form" method="POST" action="{{ url_for('add_timetable') }}">
+            <div class="input-wrap">
+                <label>Day</label>
+                <select name="day" required>
+                    <option value="">Select Day</option>
+                    {% for day in days %}
+                    <option value="{{ day }}">{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label>Class</label>
+                <select name="class_section" required>
+                    <option value="">Select Class</option>
+                    {% for cls in class_sections %}
+                    <option value="{{ cls }}">{{ cls }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label>Year</label>
+                <select name="year" required>
+                    <option value="">Select Year</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label>Period</label>
+                <select name="period_no" required>
+                    <option value="">Select Period</option>
+                    <option value="1">Period 1</option>
+                    <option value="2">Period 2</option>
+                    <option value="3">Period 3</option>
+                    <option value="4">Period 4</option>
+                    <option value="5">Period 5</option>
+                    <option value="6">Period 6</option>
+                </select>
+            </div>
+            <div class="input-wrap">
+                <label>Subject Name</label>
+                <input type="text" name="subject_name" placeholder="Subject Name">
+            </div>
+            <div class="input-wrap">
+                <label>Subject Mapping</label>
+                <select name="subject_id">
+                    <option value="">Optional Subject Mapping</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}">{{ subject.code }} - {{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-wrap full-span">
+                <label>Assigned Staff</label>
+                <select name="staff_id" required>
+                    <option value="">Select Staff</option>
+                    {% for staff in staffs %}
+                    <option value="{{ staff.id }}">{{ staff.full_name }} ({{ staff.username }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full-span">
+                <button type="submit" class="btn-primary">Assign Class</button>
+            </div>
+        </form>
+    </div>
+</div>

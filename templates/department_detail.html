@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card wide">
+    <h2>{{ dept.name }} ({{ dept.code }})</h2>
+    <p><strong>Annual Fees:</strong> ₹{{ dept.annual_fees }}</p>
+    <p><strong>Duration:</strong> {{ dept.years }} years</p>
+    <p><strong>Current Students:</strong> {{ dept.total_students }}</p>
+    <p><strong>Placements:</strong> {{ dept.placements }}</p>
+    <p><strong>Description:</strong> {{ dept.description }}</p>
+</div>
+{% endblock %}

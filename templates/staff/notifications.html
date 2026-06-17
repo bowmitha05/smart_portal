@@ -1,0 +1,76 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">View your notifications and alerts</p>
+    </div>
+    {% if unread_count > 0 %}
+    <a href="{{ url_for('staff_mark_all_read') }}" class="btn btn-outline">✅ Mark All as Read</a>
+    {% endif %}
+</div>
+
+<!-- Unread Notifications -->
+{% if unread_notifications %}
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">🔔 Unread Notifications ({{ unread_count }})</h3>
+    </div>
+    <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for notif in unread_notifications %}
+            <div class="notif-item" style="border-left:4px solid var(--primary);">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                    <div>
+                        <h4>{{ notif.title }}</h4>
+                        <p>{{ notif.message }}</p>
+                        <div class="notif-time">{{ notif.created_at.strftime('%d-%m-%Y %I:%M %p') if notif.created_at else '-' }}</div>
+                    </div>
+                    <a href="{{ url_for('staff_mark_read', notif_id=notif.id) }}" class="btn btn-outline" style="padding:6px 10px;font-size:11px;">Mark Read</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- All Notifications -->
+<div class="staff-card">
+    <div class="card-header">
+        <h3 class="card-title">📋 All Notifications</h3>
+    </div>
+    <div class="card-body">
+        {% if all_notifications %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for notif in all_notifications %}
+            <div class="notif-item {% if not notif.is_read %}unread{% endif %}" style="{% if not notif.is_read %}background:#f8fafc;{% endif %}">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                    <div>
+                        <h4>{{ notif.title }}</h4>
+                        <p>{{ notif.message }}</p>
+                        <div class="notif-time">{{ notif.created_at.strftime('%d-%m-%Y %I:%M %p') if notif.created_at else '-' }}</div>
+                    </div>
+                    {% if not notif.is_read %}
+                    <span class="status-pill status-late">New</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🔔</div>
+            <p>No notifications yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .unread {
+        border-left: 4px solid var(--accent);
+    }
+</style>
+{% endblock %}

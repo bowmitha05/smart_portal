@@ -1,0 +1,518 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .report-wrapper{
+        width:min(1350px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .report-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .report-hero-top{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        align-items:flex-start;
+    }
+
+    .report-badge{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,255,255,0.12);
+        border:1px solid rgba(255,255,255,0.12);
+        color:#e2e8f0;
+        padding:8px 14px;
+        border-radius:999px;
+        font-size:14px;
+        margin-bottom:14px;
+    }
+
+    .report-title{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .report-subtitle{
+        margin:12px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+        max-width:760px;
+    }
+
+    .hero-stats{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(140px, 1fr));
+        gap:14px;
+        min-width:420px;
+    }
+
+    .hero-stat{
+        background:rgba(255,255,255,0.10);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .hero-stat span{
+        display:block;
+        font-size:13px;
+        color:#cbd5e1;
+        margin-bottom:8px;
+    }
+
+    .hero-stat strong{
+        font-size:24px;
+        font-weight:800;
+        color:#fff;
+    }
+
+    .report-grid{
+        display:grid;
+        grid-template-columns:1fr;
+        gap:22px;
+        margin-bottom:24px;
+    }
+
+    .report-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .grid-form{
+        display:grid;
+        grid-template-columns:repeat(4, minmax(0, 1fr));
+        gap:16px;
+    }
+
+    .grid-form .full-span{
+        grid-column:1 / -1;
+    }
+
+    .input-wrap{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .input-wrap label{
+        font-size:13px;
+        font-weight:700;
+        color:#334155;
+    }
+
+    .grid-form input,
+    .grid-form select{
+        width:100%;
+        border:1px solid #dbe4ee;
+        background:#f8fafc;
+        color:#0f172a;
+        border-radius:14px;
+        padding:13px 14px;
+        font-size:14px;
+        outline:none;
+        transition:all 0.2s ease;
+    }
+
+    .grid-form input:focus,
+    .grid-form select:focus{
+        border-color:#93c5fd;
+        background:#fff;
+        box-shadow:0 0 0 4px rgba(37,99,235,0.10);
+    }
+
+    .action-row{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        align-items:end;
+    }
+
+    .btn-primary,
+    .btn-purple,
+    .btn-outline,
+    .btn-green{
+        border:none;
+        padding:11px 16px;
+        border-radius:14px;
+        font-size:14px;
+        font-weight:700;
+        cursor:pointer;
+        transition:0.25s ease;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .btn-primary{
+        background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color:#fff;
+        box-shadow:0 14px 24px rgba(37,99,235,0.18);
+    }
+
+    .btn-purple{
+        background:linear-gradient(135deg, var(--accent), #6d28d9);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(124,58,237,0.18);
+    }
+
+    .btn-green{
+        background:linear-gradient(135deg, #16a34a, #15803d);
+        color:#fff;
+        box-shadow:0 14px 24px rgba(22,163,74,0.18);
+    }
+
+    .btn-outline{
+        background:#fff;
+        color:#1d4ed8;
+        border:1px solid #cfe0ff;
+    }
+
+    .btn-primary:hover,
+    .btn-purple:hover,
+    .btn-green:hover,
+    .btn-outline:hover{
+        transform:translateY(-2px);
+    }
+
+    .table-shell{
+        overflow:auto;
+        border:1px solid #e7edf5;
+        border-radius:18px;
+        background:#fff;
+    }
+
+    .modern-table{
+        width:100%;
+        border-collapse:collapse;
+        min-width:900px;
+    }
+
+    .modern-table thead th{
+        background:linear-gradient(180deg, #eff6ff, #e0ecff);
+        color:#1e3a8a;
+        text-align:left;
+        font-size:13px;
+        padding:15px 16px;
+        font-weight:800;
+        border-bottom:1px solid #dbe7fb;
+    }
+
+    .modern-table tbody td{
+        padding:15px 16px;
+        border-bottom:1px solid #edf2f7;
+        font-size:14px;
+        color:#334155;
+        vertical-align:middle;
+    }
+
+    .modern-table tbody tr:nth-child(even){
+        background:#fcfdff;
+    }
+
+    .modern-table tbody tr:hover{
+        background:#f8fbff;
+    }
+
+    .muted-note{
+        margin-top:10px;
+        font-size:13px;
+        color:#64748b;
+        line-height:1.6;
+    }
+
+    @media (max-width: 1100px){
+        .hero-stats{
+            min-width:100%;
+            grid-template-columns:repeat(3, 1fr);
+        }
+
+        .grid-form{
+            grid-template-columns:repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px){
+        .report-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .report-hero{
+            padding:22px 18px;
+        }
+
+        .report-title{
+            font-size:25px;
+        }
+
+        .hero-stats{
+            grid-template-columns:1fr;
+        }
+
+        .grid-form{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="report-wrapper">
+
+    <section class="report-hero">
+        <div class="report-hero-top">
+            <div>
+                <div class="report-badge">📊 Staff Attendance Analytics</div>
+                <h2 class="report-title">Staff Attendance Report</h2>
+                <p class="report-subtitle">
+                    View staff login attendance status including present, late and absent counts.
+                    Filter by staff, specific date or month and export the report in Excel or PDF format.
+                </p>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>Summary Rows</span>
+                    <strong>{{ summary_rows|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Detailed Records</span>
+                    <strong>{{ records|length }}</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Exports</span>
+                    <strong>PDF / Excel</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="report-grid">
+
+        <div class="report-card">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Filter and Export Report</h3>
+                <p class="card-subtitle">
+                    Apply one or more filters, then export the same report set if needed.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <form class="grid-form" method="GET" action="{{ url_for('attendance_report') }}">
+                    <div class="input-wrap">
+                        <label>Staff ID</label>
+                        <input type="number" name="staff_id" placeholder="Enter Staff ID" value="{{ request.args.get('staff_id', '') }}">
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Specific Date</label>
+                        <input type="date" name="report_date" value="{{ request.args.get('report_date', '') }}">
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Month</label>
+                        <input type="month" name="month" value="{{ request.args.get('month', '') }}">
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>Apply Filters</label>
+                        <button type="submit" class="btn-primary">Filter Report</button>
+                    </div>
+
+                    <div class="full-span action-row">
+                        <a href="{{ url_for('attendance_report', staff_id=request.args.get('staff_id', ''), report_date=request.args.get('report_date', ''), month=request.args.get('month', ''), export='pdf') }}" class="btn-purple">
+                            Export PDF
+                        </a>
+
+                        <a href="{{ url_for('attendance_report', staff_id=request.args.get('staff_id', ''), report_date=request.args.get('report_date', ''), month=request.args.get('month', ''), export='excel') }}" class="btn-green">
+                            Export Excel
+                        </a>
+
+                        <a href="{{ url_for('attendance_report') }}" class="btn-outline">
+                            Reset Filters
+                        </a>
+                    </div>
+                </form>
+
+                <p class="muted-note">
+                    You can filter by staff id, one date, or by month. Combined filters are also supported.
+                </p>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <div class="card-head">
+                <div class="card-step">2</div>
+                <h3 class="card-title">Attendance Summary</h3>
+                <p class="card-subtitle">
+                    Working days, present, late, absent and attendance percentage for each staff member.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Staff</th>
+                                <th>Working Days</th>
+                                <th>Present</th>
+                                <th>Late</th>
+                                <th>Absent</th>
+                                <th>Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in summary_rows %}
+                            <tr>
+                                <td>{{ row['Staff'] }}</td>
+                                <td>{{ row['Working Days'] }}</td>
+                                <td>{{ row['Present'] }}</td>
+                                <td>{{ row['Late'] }}</td>
+                                <td>{{ row['Absent'] }}</td>
+                                <td>{{ row['Attendance %'] }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6">No summary data available for the selected filters.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <div class="card-head">
+                <div class="card-step">3</div>
+                <h3 class="card-title">Detailed Attendance Records</h3>
+                <p class="card-subtitle">
+                    Record-level staff login attendance data.
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-shell">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Staff Name</th>
+                                <th>Username</th>
+                                <th>Date</th>
+                                <th>Login Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in records %}
+                            <tr>
+                                <td>{{ row.user.full_name }}</td>
+                                <td>{{ row.user.username }}</td>
+                                <td>{{ row.attendance_date.strftime('%d-%m-%Y') if row.attendance_date else '-' }}</td>
+                                <td>
+                                    {% if row.login_time %}
+                                        {{ row.login_time.strftime('%I:%M %p') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ row.status }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5">No attendance records found for the selected filters.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="muted-note">
+                    Present = login before cutoff time, Late = login after cutoff time, Absent = no login record.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

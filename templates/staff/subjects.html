@@ -1,0 +1,165 @@
+{% extends 'staff/layout.html' %}
+
+{% block staff_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Subjects</h1>
+        <p class="page-subtitle">View your assigned subjects and manage materials</p>
+    </div>
+</div>
+
+{% if assigned_subjects %}
+{% for sa in assigned_subjects %}
+<div class="staff-card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ sa.subject.name }}</h3>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+                {{ sa.subject.code }} | {{ sa.subject.department.code }} | {{ sa.subject.year }} Year | {{ sa.subject.section }} | {{ sa.subject.credits }} Credits
+            </p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('uploadMaterial{{ sa.subject_id }}')">📤 Upload Material</button>
+    </div>
+    <div class="card-body">
+        <!-- Subject Stats -->
+        <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card" style="padding:12px;">
+                <div class="stat-icon blue" style="width:36px;height:36px;font-size:16px;">👥</div>
+                <div class="stat-info">
+                    <h4 style="font-size:12px;">Students</h4>
+                    <div class="value" style="font-size:18px;">{{ subject_stats[sa.subject_id].students }}</div>
+                </div>
+            </div>
+            <div class="stat-card" style="padding:12px;">
+                <div class="stat-icon green" style="width:36px;height:36px;font-size:16px;">✅</div>
+                <div class="stat-info">
+                    <h4 style="font-size:12px;">Attendance</h4>
+                    <div class="value" style="font-size:18px;">{{ subject_stats[sa.subject_id].attendance }}%</div>
+                </div>
+            </div>
+            <div class="stat-card" style="padding:12px;">
+                <div class="stat-icon purple" style="width:36px;height:36px;font-size:16px;">📚</div>
+                <div class="stat-info">
+                    <h4 style="font-size:12px;">Materials</h4>
+                    <div class="value" style="font-size:18px;">{{ subject_stats[sa.subject_id].materials }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student List Toggle -->
+        <div style="margin-top:16px;">
+            <button class="btn btn-outline" onclick="toggleStudents({{ sa.subject_id }})">
+                👥 View Students ({{ subject_stats[sa.subject_id].students }})
+            </button>
+        </div>
+
+        <!-- Student List (Hidden by default) -->
+        <div id="students_{{ sa.subject_id }}" style="display:none;margin-top:16px;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Register No</th>
+                        <th>Student Name</th>
+                        <th>Section</th>
+                        <th>Attendance %</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in subject_students[sa.subject_id] %}
+                    <tr>
+                        <td>{{ student.reg_no or '-' }}</td>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td>{{ student.section or '-' }}</td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div class="progress-bar" style="width:80px;">
+                                    <div class="progress-fill" style="width:{{ student.attendance }}%;"></div>
+                                </div>
+                                <span>{{ student.attendance }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('staff_marks') }}?subject_id={{ sa.subject_id }}" class="btn btn-outline" style="padding:4px 8px;font-size:11px;">
+                                Enter Marks
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Uploaded Materials -->
+        {% if subject_materials[sa.subject_id] %}
+        <div style="margin-top:20px;">
+            <h4 style="margin:0 0 12px;font-size:14px;">📚 Uploaded Materials</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for mat in subject_materials[sa.subject_id] %}
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:8px;">
+                    <div>
+                        <strong>{{ mat.filename }}</strong>
+                        <span style="color:var(--muted);font-size:12px;margin-left:8px;">{{ mat.uploaded_at.strftime('%d-%m-%Y') if mat.uploaded_at else '' }}</span>
+                    </div>
+                    <a href="{{ url_for('download_material', material_id=mat.id) }}" class="btn btn-outline" style="padding:6px 10px;font-size:12px;">⬇️ Download</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Upload Material Modal -->
+<div class="modal-overlay" id="uploadMaterial{{ sa.subject_id }}">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Upload Material - {{ sa.subject.name }}</h3>
+            <button class="modal-close" onclick="closeModal('uploadMaterial{{ sa.subject_id }}')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{{ url_for('staff_upload_material') }}" enctype="multipart/form-data">
+                <input type="hidden" name="subject_id" value="{{ sa.subject_id }}">
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Material Type</label>
+                    <select name="material_type" required>
+                        <option value="notes">📝 Notes</option>
+                        <option value="ppt">📊 PPT</option>
+                        <option value="assignment">📋 Assignment</option>
+                        <option value="other">📁 Other</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>Description</label>
+                    <textarea name="description" placeholder="Brief description of the material" rows="3"></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label>File (PDF, PPT, DOC, etc.)</label>
+                    <input type="file" name="file" required accept=".pdf,.ppt,.pptx,.doc,.docx,.txt">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">📤 Upload</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="staff-card">
+    <div class="card-body">
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p>No subjects assigned to you yet</p>
+            <p style="font-size:13px;color:var(--muted);">Contact your HOD or Admin to assign subjects</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    function toggleStudents(subjectId) {
+        const el = document.getElementById('students_' + subjectId);
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

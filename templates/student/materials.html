@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root{
+        --bg1:#0f172a;
+        --bg2:#111827;
+        --card:#ffffff;
+        --text:#0f172a;
+        --muted:#64748b;
+        --line:#e2e8f0;
+        --primary:#2563eb;
+        --primary-dark:#1d4ed8;
+        --accent:#7c3aed;
+        --success:#16a34a;
+        --warning:#f59e0b;
+        --danger:#ef4444;
+        --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+
+    *{
+        box-sizing:border-box;
+    }
+
+    .student-wrapper{
+        width:min(1300px, 96%);
+        margin:28px auto 40px;
+    }
+
+    .student-hero{
+        background:
+            radial-gradient(circle at top right, rgba(124,58,237,0.25), transparent 28%),
+            radial-gradient(circle at left bottom, rgba(37,99,235,0.25), transparent 26%),
+            linear-gradient(135deg, #0f172a, #1e293b 55%, #111827);
+        color:#fff;
+        border-radius:28px;
+        padding:30px;
+        box-shadow:0 22px 60px rgba(15, 23, 42, 0.24);
+        margin-bottom:24px;
+    }
+
+    .student-hero h2{
+        margin:0;
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .student-hero p{
+        margin:10px 0 0;
+        color:#cbd5e1;
+        line-height:1.7;
+        font-size:15px;
+    }
+
+    .student-card{
+        background:#fff;
+        border:1px solid #e5edf7;
+        border-radius:24px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+    }
+
+    .card-head{
+        padding:22px 24px 14px;
+        border-bottom:1px solid #eef2f7;
+        background:linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .card-step{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:34px;
+        height:34px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--primary), var(--accent));
+        color:#fff;
+        font-weight:700;
+        font-size:15px;
+        margin-bottom:12px;
+        box-shadow:0 10px 20px rgba(37,99,235,0.18);
+    }
+
+    .card-title{
+        margin:0;
+        font-size:22px;
+        color:var(--text);
+        font-weight:800;
+    }
+
+    .card-subtitle{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .card-body{
+        padding:24px;
+        background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    }
+
+    .materials-list{
+        display:grid;
+        gap:14px;
+    }
+
+    .material-item{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:16px;
+        padding:16px 20px;
+        border:1px solid #e7edf5;
+        border-radius:16px;
+        background:#f8fbff;
+        flex-wrap:wrap;
+    }
+
+    .material-info{
+        flex:1;
+        min-width:200px;
+    }
+
+    .material-info h4{
+        margin:0 0 6px;
+        font-size:16px;
+        color:#0f172a;
+    }
+
+    .material-info p{
+        margin:0;
+        color:#64748b;
+        font-size:13px;
+    }
+
+    .material-action{
+        display:flex;
+        gap:10px;
+    }
+
+    .btn-download{
+        display:inline-flex;
+        align-items:center;
+        gap:6px;
+        padding:10px 16px;
+        background:#2563eb;
+        color:#fff;
+        border-radius:10px;
+        text-decoration:none;
+        font-weight:600;
+        font-size:13px;
+        transition:0.2s;
+    }
+
+    .btn-download:hover{
+        background:#1d4ed8;
+    }
+
+    .empty-note{
+        margin-top:15px;
+        color:#64748b;
+        font-size:14px;
+    }
+
+    @media (max-width: 768px){
+        .student-wrapper{
+            width:min(96%, 100%);
+        }
+
+        .student-hero{
+            padding:22px 18px;
+        }
+
+        .student-hero h2{
+            font-size:25px;
+        }
+    }
+</style>
+
+<div class="student-wrapper">
+
+    <section class="student-hero">
+        <h2>Study Materials</h2>
+        <p>
+            Access study materials and resources uploaded by your staff.
+        </p>
+    </section>
+
+    <section class="student-grid">
+
+        <div class="student-card">
+            <div class="card-head">
+                <div class="card-step">1</div>
+                <h3 class="card-title">Study Materials</h3>
+                <p class="card-subtitle">
+                    Download study materials uploaded by your staff.
+                </p>
+            </div>
+
+            <div class="card-body">
+                {% if materials %}
+                <div class="materials-list">
+                    {% for material in materials %}
+                    <div class="material-item">
+                        <div class="material-info">
+                            <h4>{{ material.title }}</h4>
+                            <p>{{ material.subject }} | {{ material.uploaded_by }} | {{ material.uploaded_at.strftime('%d-%m-%Y') if material.uploaded_at else '-' }}</p>
+                        </div>
+                        <div class="material-action">
+                            <a href="{{ url_for('download_material', material_id=material.id) }}" class="btn-download">
+                                ⬇ Download
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-note">No study materials available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+:root{
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --primary:#2563eb;
+    --accent:#7c3aed;
+    --shadow:0 18px 45px rgba(15, 23, 42, 0.10);
+}
+
+.departments-wrapper{
+    width:min(1280px,95%);
+    margin:30px auto 50px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.header h2{
+    font-size:34px;
+    font-weight:800;
+    color:var(--text);
+}
+
+.header p{
+    color:var(--muted);
+}
+
+.dept-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:24px;
+}
+
+.dept-card{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:24px;
+    box-shadow:var(--shadow);
+    transition:.25s;
+}
+
+.dept-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 25px 50px rgba(15,23,42,0.15);
+}
+
+.dept-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.dept-name{
+    font-size:22px;
+    font-weight:800;
+    color:var(--text);
+}
+
+.dept-code{
+    background:#eff6ff;
+    color:#1d4ed8;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:10px;
+}
+
+.stat{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:14px;
+    padding:12px;
+}
+
+.stat span{
+    display:block;
+    font-size:12px;
+    color:#64748b;
+}
+
+.stat strong{
+    font-size:16px;
+    color:#0f172a;
+}
+
+.desc{
+    margin-top:14px;
+    font-size:14px;
+    line-height:1.7;
+    color:#475569;
+}
+
+@media(max-width:700px){
+.stats{
+grid-template-columns:1fr;
+}
+}
+</style>
+
+<div class="departments-wrapper">
+
+<div class="header">
+<h2>Departments</h2>
+<p>Department wise academic information</p>
+</div>
+
+<div class="dept-grid">
+
+{% for dept in departments %}
+
+<div class="dept-card">
+
+<div class="dept-head">
+<div class="dept-name">{{ dept.name }}</div>
+<div class="dept-code">{{ dept.code }}</div>
+</div>
+
+<div class="stats">
+<div class="stat">
+<span>Duration</span>
+<strong>{{ dept.years }} Years</strong>
+</div>
+
+<div class="stat">
+<span>Annual Fees</span>
+<strong>₹{{ dept.annual_fees }}</strong>
+</div>
+
+<div class="stat">
+<span>Total Students</span>
+<strong>{{ dept.total_students }}</strong>
+</div>
+
+<div class="stat">
+<span>Placements</span>
+<strong>{{ dept.placements }}</strong>
+</div>
+</div>
+
+<div class="desc">
+{{ dept.description }}
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+</div>
+
+{% endblock %}
